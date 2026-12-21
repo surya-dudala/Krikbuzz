@@ -8,9 +8,9 @@ import { createPool } from "./pool.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const migrationsDir = path.resolve(__dirname, "../../migrations");
 
-export async function runMigrations(databaseUrl) {
+export async function runMigrations(databaseUrl, { ssl = false } = {}) {
   // Enable multipleStatements only on this short-lived pool for SQL migration files.
-  const migrationPool = createPool(databaseUrl, true);
+  const migrationPool = createPool(databaseUrl, { multipleStatements: true, ssl });
   try {
     await migrationPool.query(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -50,7 +50,7 @@ const isDirectRun =
 
 if (isDirectRun) {
   const config = loadConfig();
-  runMigrations(config.DATABASE_URL)
+  runMigrations(config.DATABASE_URL, { ssl: config.DB_SSL })
     .then((executed) => {
       logger.info("Migrations complete", { count: executed.length });
     })

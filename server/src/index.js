@@ -13,8 +13,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 async function main() {
   const config = loadConfig();
 
-  await runMigrations(config.DATABASE_URL);
-  const pool = createPool(config.DATABASE_URL);
+  await runMigrations(config.DATABASE_URL, { ssl: config.DB_SSL });
+  const pool = createPool(config.DATABASE_URL, { ssl: config.DB_SSL });
   await seedDatabase(pool, config);
 
   const staticDir = path.resolve(__dirname, "../../web/dist");

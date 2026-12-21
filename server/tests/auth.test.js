@@ -3,6 +3,7 @@ import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 import { createRequireAuth, requireRole } from "../src/auth/middleware.js";
+import { seedDatabase } from "../src/db/seed.js";
 import { errorHandler } from "../src/errors.js";
 import { resetTestDb, setupTestDb } from "./setup.js";
 
@@ -176,5 +177,50 @@ describe("Phase 1: Health & Auth (M1)", () => {
       .get("/test-admin-only")
       .set("Authorization", `Bearer ${token}`);
     expect(allowed.status).toBe(200);
+  });
+
+  it("seed promotes an existing fan with ADMIN_EMAIL and updates password", async () => {
+    await pool.query("DELETE FROM users WHERE email = ?", [config.ADMIN_EMAIL]);
+    const fanSignup = await request(app).post("/api/auth/signup").send({
+      email: config.ADMIN_EMAIL,
+      password: "OldFanPassword123!",
+      name: "Old Fan Name"
+    });
+    expect(fanSignup.status).toBe(201);
+    expect(fanSignup.body.user.role).toBe("fan");
+
+    await seedDatabase(pool, config);
+
+    const oldLogin = await request(app).post("/api/auth/login").send({
+      email: config.ADMIN_EMAIL,
+      password: "OldFanPassword123!"
+    });
+    expect(oldLogin.status).toBe(401);
+
+    const newLogin = await request(app).post("/api/auth/login").send({
+      email: config.ADMIN_EMAIL,
+      password: config.ADMIN_PASSWORD
+    });
+    expect(newLogin.status).toBe(200);
+    expect(newLogin.body.user.role).toBe("admin");
+    expect(newLogin.body.user.name).toBe(config.ADMIN_NAME);
+  });
+
+  it("seed syncs admin password when ADMIN_PASSWORD changes", async () => {
+    const rotatedConfig = { ...config, ADMIN_PASSWORD: "NewAdminPassword456!" };
+    await seedDatabase(pool, rotatedConfig);
+
+    const oldLogin = await request(app).post("/api/auth/login").send({
+      email: config.ADMIN_EMAIL,
+      password: config.ADMIN_PASSWORD
+    });
+    expect(oldLogin.status).toBe(401);
+
+    const newLogin = await request(app).post("/api/auth/login").send({
+      email: config.ADMIN_EMAIL,
+      password: "NewAdminPassword456!"
+    });
+    expect(newLogin.status).toBe(200);
+    expect(newLogin.body.user.role).toBe("admin");
   });
 });

@@ -1,13 +1,14 @@
 import mysql from "mysql2/promise";
 
-export function createPool(databaseUrl, multipleStatements = false) {
+export function createPool(databaseUrl, { multipleStatements = false, ssl = false } = {}) {
   return mysql.createPool({
     uri: databaseUrl,
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
     multipleStatements,
-    timezone: "Z"
+    timezone: "Z",
+    ...(ssl ? { ssl: { minVersion: "TLSv1.2", rejectUnauthorized: true } } : {})
   });
 }
 

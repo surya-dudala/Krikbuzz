@@ -9,7 +9,8 @@ This file is updated after every phase to prepare for the 20-minute code walkthr
 - **Environment validation** (`server/src/config.js`) using `zod` so missing/bad env vars fail fast on boot.
 - **Structured logging & central error handling** (`server/src/logger.js`, `server/src/errors.js`) returning clean status codes: `400` (Zod / bad JSON), `401` (auth), `403` (role), `404` (unknown `/api/*`), `409` (`ER_DUP_ENTRY`), `500` (hides stack traces).
 - **MySQL 8 schema & migration runner** (`server/migrations/001_init.sql`, `server/src/db/pool.js`, `server/src/db/migrate.js`) creating `users`, `matches`, `balls`, `commentary_cache`, `predictions`, and `chat_messages` with `InnoDB`, `utf8mb4`, foreign keys, `CHECK` constraints, unique constraints, and hot-query indexes.
-- **Idempotent seeding** (`server/src/db/seed.js`) creating the `demo` match and the admin account from `ADMIN_EMAIL` and `ADMIN_PASSWORD` using `INSERT IGNORE`.
+- **Idempotent seeding** (`server/src/db/seed.js`) creating the `demo` match and syncing the admin account from `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` (inserts if missing, promotes an existing `fan` with `ADMIN_EMAIL`, and updates the password hash if `ADMIN_PASSWORD` changed).
+- **TLS support for TiDB Cloud Starter** (`DB_SSL=true` in `.env`, `server/src/config.js`, `server/src/db/pool.js`) passing `ssl: { minVersion: "TLSv1.2", rejectUnauthorized: true }` to `mysql2`.
 - **Auth & roles (M1)** (`server/src/auth/service.js`, `server/src/auth/middleware.js`, `server/src/auth/routes.js`):
   - `POST /api/auth/signup` lowercases email, ignores any `role` in the body, hashes passwords with `bcrypt`, forces `role = 'fan'`, and returns `{ token, user }`. Duplicate email returns `409`.
   - `POST /api/auth/login` verifies password with `bcrypt.compare` and returns `{ token, user }`.

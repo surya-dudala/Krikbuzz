@@ -20,6 +20,7 @@ export function getTestConfig() {
     NODE_ENV: "test",
     PORT: 0,
     DATABASE_URL: testDbUrl,
+    DB_SSL: false,
     JWT_SECRET: "test-jwt-secret-must-be-at-least-16-chars",
     JWT_EXPIRES_IN: "1h",
     ADMIN_EMAIL: "admin@test.krikbuzz.local",
