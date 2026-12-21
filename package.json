@@ -1,0 +1,17 @@
+{
+  "name": "krikbuzz-live",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "build": "npm --workspace=web run build",
+    "start": "npm --workspace=server run start",
+    "dev": "npm --workspace=server run dev",
+    "dev:web": "npm --workspace=web run dev",
+    "test": "npm --workspace=server run test",
+    "migrate": "npm --workspace=server run migrate"
+  }
+}
