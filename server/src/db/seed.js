@@ -1,5 +1,9 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { hashPassword, verifyPassword } from "../auth/service.js";
+import { loadConfig } from "../config.js";
 import { logger } from "../logger.js";
+import { createPool } from "./pool.js";
 
 export async function seedDatabase(pool, config) {
   // Seed the always-live demo match if not already present.
@@ -45,4 +49,23 @@ export async function seedDatabase(pool, config) {
       passwordUpdated: !passwordMatches
     });
   }
+}
+
+const isDirectRun =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectRun) {
+  const config = loadConfig();
+  const pool = createPool(config.DATABASE_URL, { ssl: config.DB_SSL });
+  seedDatabase(pool, config)
+    .then(() => {
+      logger.info("Seed complete");
+    })
+    .catch((err) => {
+      logger.error("Seed failed", {
+        error: err instanceof Error ? err.message : String(err)
+      });
+      process.exitCode = 1;
+    })
+    .finally(() => pool.end());
 }
