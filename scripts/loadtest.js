@@ -7,8 +7,8 @@ function parseArgs(argv) {
     matchId: "demo",
     clients: 50,
     disconnects: 10,
-    balls: 10,
-    timeoutSec: 45
+    balls: 40,
+    timeoutSec: null
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -20,6 +20,9 @@ function parseArgs(argv) {
     else if (arg === "--disconnects" && next) { opts.disconnects = Number(next); i += 1; }
     else if (arg === "--balls" && next) { opts.balls = Number(next); i += 1; }
     else if (arg === "--timeout" && next) { opts.timeoutSec = Number(next); i += 1; }
+  }
+  if (opts.timeoutSec === null) {
+    opts.timeoutSec = Math.max(60, opts.balls * 4 + 30);
   }
   return opts;
 }
@@ -59,6 +62,8 @@ async function run() {
   const clients = [];
   // Track live arrival timestamps per seq (excludes replayed balls received after reconnect).
   const liveArrivals = new Map(); // seq -> number[]
+  const deliveryDelays = []; // Date.now() - Date.parse(createdAt) for live receipts
+  const ballCreatedAt = new Map(); // seq -> ms timestamp from server createdAt
   const reconnectingSet = new Set();
 
   // Pick random client indices to disconnect mid-run.
@@ -86,6 +91,7 @@ async function run() {
         // Ignore stray frames from a socket we already chose to close/replace.
         if (state.ws !== ws || state.closing) return;
         const now = performance.now();
+        const wallNow = Date.now();
         let msg;
         try {
           msg = JSON.parse(buf.toString());
@@ -109,6 +115,12 @@ async function run() {
           state.lastSeq = seq;
         }
 
+        // Record server creation timestamp once per seq for inter-ball gap measurement.
+        const createdMs = typeof msg.createdAt === "string" ? Date.parse(msg.createdAt) : NaN;
+        if (!Number.isNaN(createdMs) && !ballCreatedAt.has(seq) && seq <= targetEndSeq) {
+          ballCreatedAt.set(seq, createdMs);
+        }
+
         // Only count live delivery spread (skip catch-up replays on reconnected clients).
         const isLiveBall = !isReconnect || seq > state.reconnectLiveThreshold;
         if (isLiveBall && seq <= targetEndSeq) {
@@ -118,6 +130,9 @@ async function run() {
             liveArrivals.set(seq, arr);
           }
           arr.push(now);
+          if (!Number.isNaN(createdMs)) {
+            deliveryDelays.push(wallNow - createdMs);
+          }
         }
 
         // Trigger the random disconnect wave once roughly halfway through the run.
@@ -204,6 +219,23 @@ async function run() {
   const p95 = percentile(spreads, 95);
   const maxSpread = spreads.length > 0 ? spreads[spreads.length - 1] : 0;
 
+  deliveryDelays.sort((a, b) => a - b);
+  const delayP50 = percentile(deliveryDelays, 50);
+  const delayP95 = percentile(deliveryDelays, 95);
+  const delayMax = deliveryDelays.length > 0 ? deliveryDelays[deliveryDelays.length - 1] : 0;
+
+  const ballGaps = [];
+  for (let s = baseSeq + 2; s <= targetEndSeq; s += 1) {
+    const prev = ballCreatedAt.get(s - 1);
+    const curr = ballCreatedAt.get(s);
+    if (prev !== undefined && curr !== undefined) {
+      ballGaps.push(curr - prev);
+    }
+  }
+  ballGaps.sort((a, b) => a - b);
+  const gapP50 = percentile(ballGaps, 50);
+  const gapMax = ballGaps.length > 0 ? ballGaps[ballGaps.length - 1] : 0;
+
   console.log("\n=== Load Test Report ===");
   console.log(`Clients:             ${opts.clients} (${toDisconnect.size} disconnected & reconnected)`);
   console.log(`Balls observed:      ${opts.balls} (seq ${baseSeq + 1}..${targetEndSeq})`);
@@ -213,12 +245,24 @@ async function run() {
   console.log(`Spread p50 (ms):     ${p50.toFixed(2)}`);
   console.log(`Spread p95 (ms):     ${p95.toFixed(2)}`);
   console.log(`Spread max (ms):     ${maxSpread.toFixed(2)}`);
+  console.log(`Delay p50 (ms):      ${delayP50.toFixed(2)}  (createdAt -> receipt; affected by client/server clock skew)`);
+  console.log(`Delay p95 (ms):      ${delayP95.toFixed(2)}  (createdAt -> receipt; affected by client/server clock skew)`);
+  console.log(`Delay max (ms):      ${delayMax.toFixed(2)}  (createdAt -> receipt; affected by client/server clock skew)`);
+  console.log(`Ball gap p50 (ms):   ${gapP50.toFixed(2)}  (server createdAt delta)`);
+  console.log(`Ball gap max (ms):   ${gapMax.toFixed(2)}  (must be < 3000 ms)`);
 
-  if (totalMissing > 0 || totalDuplicates > 0 || totalOutOfOrder > 0 || maxSpread > 1000) {
-    console.error("\nFAIL: load test thresholds violated.");
+  const failures = [];
+  if (totalMissing > 0) failures.push(`missing=${totalMissing}`);
+  if (totalDuplicates > 0) failures.push(`duplicates=${totalDuplicates}`);
+  if (totalOutOfOrder > 0) failures.push(`outOfOrder=${totalOutOfOrder}`);
+  if (maxSpread > 1000) failures.push(`maxSpread=${maxSpread.toFixed(2)}ms > 1000ms`);
+  if (gapMax >= 3000) failures.push(`maxBallGap=${gapMax.toFixed(2)}ms >= 3000ms`);
+
+  if (failures.length > 0) {
+    console.error(`\nFAIL: load test thresholds violated (${failures.join(", ")}).`);
     process.exit(1);
   }
-  console.log("\nPASS: zero missing/duplicate/out-of-order, max spread <= 1000 ms.");
+  console.log("\nPASS: zero missing/duplicate/out-of-order, max spread <= 1000 ms, max ball gap < 3000 ms.");
 }
 
 run().catch((err) => {
