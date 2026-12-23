@@ -14,7 +14,7 @@ const sinceSchema = z.object({
   since: z.coerce.number().int().min(0).default(0)
 });
 
-export function createMatchesRouter(pool, config, { onBall } = {}) {
+export function createMatchesRouter(pool, config, { onBall, onLeaderboard } = {}) {
   const router = Router();
   const requireAuth = createRequireAuth(pool, config);
 
@@ -58,7 +58,7 @@ export function createMatchesRouter(pool, config, { onBall } = {}) {
     try {
       const body = req.body ?? {};
       const { count } = simulateSchema.parse(body);
-      const result = await advanceMatch(pool, req.params.id, count, { onBall });
+      const result = await advanceMatch(pool, req.params.id, count, { onBall, onLeaderboard });
       res.status(200).json(result);
     } catch (err) {
       next(err);

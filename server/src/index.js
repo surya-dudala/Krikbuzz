@@ -24,13 +24,16 @@ async function main() {
   const onBall = (ball) => {
     if (hub) hub.broadcast(ball.matchId, ball);
   };
+  const onLeaderboard = (matchId, msg) => {
+    if (hub) hub.broadcast(matchId, msg);
+  };
 
   const staticDir = path.resolve(__dirname, "../../web/dist");
-  const app = createApp({ pool, config, staticDir, onBall });
+  const app = createApp({ pool, config, staticDir, onBall, onLeaderboard });
   const server = http.createServer(app);
   hub = createRealtimeHub({ server, pool });
 
-  const ticker = startTicker({ pool, matchId: "demo", onBall });
+  const ticker = startTicker({ pool, matchId: "demo", onBall, onLeaderboard });
 
   server.listen(config.PORT, () => {
     logger.info("Server listening", { port: config.PORT, env: config.NODE_ENV });

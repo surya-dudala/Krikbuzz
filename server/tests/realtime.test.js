@@ -64,6 +64,7 @@ describe("Phase 3: WebSocket Hub (M3)", () => {
   let wsBaseUrl;
   let adminToken;
   let queryHook = null;
+  let queryCallCount = 0;
 
   beforeAll(async () => {
     const setup = await setupTestDb();
@@ -81,6 +82,7 @@ describe("Phase 3: WebSocket Hub (M3)", () => {
       pool,
       heartbeatMs: 60_000,
       queryBallsSince: async (p, matchId, since) => {
+        queryCallCount += 1;
         if (queryHook) await queryHook(p, matchId, since);
         return getBallsSince(p, matchId, since);
       }
@@ -94,6 +96,8 @@ describe("Phase 3: WebSocket Hub (M3)", () => {
 
   beforeEach(async () => {
     queryHook = null;
+    queryCallCount = 0;
+    hub.clearRecent();
     await resetTestDb(pool, config);
     const login = await request(baseUrl).post("/api/auth/login").send({
       email: config.ADMIN_EMAIL,
@@ -176,6 +180,8 @@ describe("Phase 3: WebSocket Hub (M3)", () => {
   it("buffers live balls inserted DURING replay with zero gaps or duplicates", async () => {
     const onBall = (ball) => hub.broadcast(ball.matchId, ball);
     await advanceMatch(pool, "demo", 3, { onBall });
+    // Clear memory buffer so this test exercises the DB replay + live buffering path.
+    hub.clearRecent();
 
     let injected = false;
     queryHook = async () => {
@@ -218,6 +224,63 @@ describe("Phase 3: WebSocket Hub (M3)", () => {
       );
     } finally {
       client.ws.close();
+    }
+  });
+
+  it("serves replay from in-memory ring buffer without querying DB when covered", async () => {
+    const onBall = (ball) => hub.broadcast(ball.matchId, ball);
+    await advanceMatch(pool, "demo", 5, { onBall });
+    expect(hub.getRecentCount("demo")).toBe(5);
+    queryCallCount = 0;
+
+    // Client already at latest seq (5) -> 0 DB queries.
+    const caughtUp = await openClient(`${wsBaseUrl}?matchId=demo&since=5`);
+    try {
+      await advanceMatch(pool, "demo", 1, { onBall });
+      const recv = await waitForCount(caughtUp.messages, 1);
+      expect(recv[0].seq).toBe(6);
+      expect(queryCallCount).toBe(0);
+    } finally {
+      caughtUp.ws.close();
+    }
+
+    // Client behind within last 100 balls (since=2) -> served from memory, 0 DB queries.
+    const recent = await openClient(`${wsBaseUrl}?matchId=demo&since=2`);
+    try {
+      const recv = await waitForCount(recent.messages, 4);
+      expect(recv.map((m) => m.seq)).toEqual([3, 4, 5, 6]);
+      expect(queryCallCount).toBe(0);
+    } finally {
+      recent.ws.close();
+    }
+
+    // Simulate server restart (empty memory buffer) -> falls back to DB query.
+    hub.clearRecent();
+    const afterRestart = await openClient(`${wsBaseUrl}?matchId=demo&since=3`);
+    try {
+      const recv = await waitForCount(afterRestart.messages, 3);
+      expect(recv.map((m) => m.seq)).toEqual([4, 5, 6]);
+      expect(queryCallCount).toBe(1);
+    } finally {
+      afterRestart.ws.close();
+    }
+  });
+
+  it("falls back to DB when since is older than the 100-ball memory buffer", async () => {
+    const onBall = (ball) => hub.broadcast(ball.matchId, ball);
+    await advanceMatch(pool, "demo", 105, { onBall });
+    expect(hub.getRecentCount("demo")).toBe(100);
+    queryCallCount = 0;
+
+    // Buffer holds seq 6..105, so since=0 is NOT covered -> must hit DB.
+    const full = await openClient(`${wsBaseUrl}?matchId=demo&since=0`);
+    try {
+      const recv = await waitForCount(full.messages, 105);
+      expect(recv[0].seq).toBe(1);
+      expect(recv[104].seq).toBe(105);
+      expect(queryCallCount).toBe(1);
+    } finally {
+      full.ws.close();
     }
   });
 });

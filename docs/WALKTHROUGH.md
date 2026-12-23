@@ -170,3 +170,43 @@ This file is updated after every phase to prepare for the 20-minute code walkthr
 - **Scorecard from server `computeScorecard`**: avoids duplicating cricket scoring rules in two places (server + browser). A 150 ms debounce collapses bursts during initial replay into a single scorecard refresh.
 - **Exponential backoff + jitter**: if the server restarts, 50 (or 5,000) clients spread out their reconnect attempts instead of hitting `/ws` at the exact same millisecond.
 - **`aria-live="polite"` on score only**: screen readers announce score changes without interrupting users for every chat message later.
+
+---
+
+## Connect-Storm Fix (Hub Ring Buffer) & Phase 5: Predictions & Leaderboard (M4)
+
+### What was built
+- **In-memory 100-ball ring buffer in `server/src/realtime/hub.js`**:
+  - Keeps the last 100 committed, pre-serialized balls per `matchId` in memory.
+  - On connect with `since`, serves replay directly from memory when `recent` fully covers `since` (including `since >= latestSeq` returning `[]` with **zero DB queries**), preventing simultaneous reconnects from queueing behind the 10-connection MySQL/TiDB pool.
+  - Falls back to `queryBallsSince` on cold start (after server restart) or when `since` is older than the last 100 balls.
+  - Keeps the exact 5-step buffer → replay → flush → live protocol so nothing is missed or duplicated.
+- **Pure prediction scoring** (`server/src/predictions/scoring.js`): `getBucketForRuns` (`0-5`, `6-10`, `11+`) and `scorePrediction` (exact = `10`, neighbouring bucket = `3`, else `0`).
+- **Race-free prediction service** (`server/src/predictions/service.js`):
+  - `placePrediction` locks the `matches` row with `SELECT ... FOR UPDATE` (exact same lock as `advanceMatch`), rejects finished innings and any over with even 1 delivery (including wide/no-ball) with `409`, and relies on `UNIQUE(user_id, match_id, cycle, innings, over_num)` so parallel double submits always return `409`.
+  - `scoreCompletedOvers` scores overs once 6 legal balls are bowled or when the innings ends mid-over (counting extras), voids unbowled overs (`status = 'void'`), updates strictly `WHERE status = 'pending' AND points IS NULL` (100% idempotent), and pushes `{ type: "leaderboard", leaderboard }` over WebSocket after commit.
+  - `getLeaderboard` ranks across all cycles by total points DESC, exact hits DESC, earliest prediction time ASC.
+- **API routes** (`server/src/predictions/routes.js`):
+  - `POST /api/matches/:id/predictions` (Bearer auth)
+  - `GET /api/matches/:id/predictions/me` (Bearer auth; includes `nextOpenOver` for UI)
+  - `GET /api/matches/:id/leaderboard` (public)
+- **Mobile UI** (`web/src/components/PredictTab.jsx`, `web/src/components/LeaderboardTab.jsx`, `web/src/hooks/useLiveMatch.js`):
+  - Defaults to the next open over with **one-tap** bucket buttons (`0-5`, `6-10`, `11+`).
+  - Shows user picks with Pending / Scored (+10/+3/0) / Void badges and live leaderboard updates over WS.
+
+### Key files
+- `server/src/realtime/hub.js`, `server/tests/realtime.test.js`
+- `server/src/predictions/scoring.js`, `server/src/predictions/service.js`, `server/src/predictions/routes.js`
+- `server/src/sim/engine.js`, `server/src/sim/ticker.js`, `server/src/matches/routes.js`, `server/src/app.js`, `server/src/index.js`
+- `server/tests/predictions.test.js`
+- `web/src/hooks/useLiveMatch.js`, `web/src/components/PredictTab.jsx`, `web/src/components/LeaderboardTab.jsx`, `web/src/App.jsx`
+
+### Likely interview questions & answers
+1. **How did you fix the connect-storm spike when 50 clients opened `/ws?since=<latest>` at once?**
+   The hub stores the last 100 committed, pre-serialized balls in memory. If `since` is covered by that ring buffer (or `>= latestSeq`), replay runs directly from memory with zero DB queries while keeping the exact same buffer → replay → flush → live ordering.
+2. **How do you prevent a prediction from being accepted right after ball 1 of an over (race with the ticker)?**
+   Both `advanceMatch` and `placePrediction` lock the same `matches` row inside an InnoDB transaction using `SELECT ... FOR UPDATE`. Whichever runs first finishes before the other checks the over state.
+3. **Why is `scoreCompletedOvers` safe to run twice?**
+   Every `UPDATE` filters by `WHERE id = ? AND status = 'pending' AND points IS NULL`. Once scored or voided, a second run updates 0 rows.
+4. **What happens if an innings ends mid-over (e.g. wicket 10 or chase complete)?**
+   Any over with ≥ 1 delivery is scored on the runs actually conceded (including extras); any predicted over with 0 deliveries is marked `void` with `points = NULL`.

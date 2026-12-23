@@ -16,6 +16,7 @@ export function useLiveMatch(matchId = "demo") {
   const [match, setMatch] = useState(null);
   const [scorecard, setScorecard] = useState(null);
   const [balls, setBalls] = useState([]);
+  const [leaderboard, setLeaderboard] = useState([]);
   const [status, setStatus] = useState("connecting"); // connecting | live | reconnecting | offline | error
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -134,6 +135,10 @@ export function useLiveMatch(matchId = "demo") {
         } catch {
           return;
         }
+        if (msg.type === "leaderboard" && Array.isArray(msg.leaderboard)) {
+          setLeaderboard(msg.leaderboard);
+          return;
+        }
         if (msg.type !== "ball" || typeof msg.seq !== "number") return;
 
         // Detect gaps (e.g. dropped frame) and fill via REST before advancing.
@@ -168,6 +173,13 @@ export function useLiveMatch(matchId = "demo") {
     const start = async () => {
       setLoading(true);
       const initialMatch = await refreshScorecard();
+      apiRequest(`/api/matches/${encodeURIComponent(matchId)}/leaderboard`)
+        .then((data) => {
+          if (!cancelled && Array.isArray(data.leaderboard)) {
+            setLeaderboard(data.leaderboard);
+          }
+        })
+        .catch(() => {});
       if (cancelled) return;
       setLoading(false);
 
@@ -222,6 +234,7 @@ export function useLiveMatch(matchId = "demo") {
     match,
     scorecard,
     balls,
+    leaderboard,
     status: isOnline ? status : "offline",
     loading,
     error,

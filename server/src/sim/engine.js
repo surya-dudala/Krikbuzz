@@ -1,6 +1,7 @@
 import { withTransaction } from "../db/pool.js";
 import { AppError } from "../errors.js";
 import { mapMatchRow } from "../matches/repo.js";
+import { scoreCompletedOvers } from "../predictions/service.js";
 import { SCRIPT_COUNT, getScript } from "./scripts.js";
 
 // Simple in-process promise queue per matchId so ticker ticks and /simulate never overlap.
@@ -24,7 +25,7 @@ function runExclusive(matchId, task) {
 // Advance the match by `count` scripted deliveries inside one DB transaction.
 // `seq` is generated in our code (current_seq + 1) under SELECT ... FOR UPDATE
 // so it stays strictly increasing and gap-free even when DB AUTO_INCREMENT has gaps.
-export async function advanceMatch(pool, matchId, count = 1, { onBall } = {}) {
+export async function advanceMatch(pool, matchId, count = 1, { onBall, onLeaderboard } = {}) {
   return runExclusive(matchId, async () => {
     const result = await withTransaction(pool, async (conn) => {
       const [rows] = await conn.execute(
@@ -176,6 +177,9 @@ export async function advanceMatch(pool, matchId, count = 1, { onBall } = {}) {
         onBall(ball);
       }
     }
+
+    // Idempotently score any overs/innings completed by these deliveries.
+    await scoreCompletedOvers(pool, matchId, { onLeaderboard });
 
     return result;
   });

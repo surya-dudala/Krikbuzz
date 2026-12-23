@@ -4,6 +4,7 @@ import { getBallsSince, getMatchById } from "../matches/repo.js";
 
 const DEFAULT_HEARTBEAT_MS = 30_000;
 const DEFAULT_MAX_BUFFERED_BYTES = 1024 * 1024; // 1 MB
+const DEFAULT_MAX_RECENT_BALLS = 100;
 
 function rejectUpgrade(socket, statusCode, message) {
   const body = JSON.stringify({ error: message });
@@ -31,6 +32,7 @@ export function createRealtimeHub({
   path = "/ws",
   heartbeatMs = DEFAULT_HEARTBEAT_MS,
   maxBufferedBytes = DEFAULT_MAX_BUFFERED_BYTES,
+  maxRecentBalls = DEFAULT_MAX_RECENT_BALLS,
   // Injectable for tests so we can insert live balls while replay is in flight.
   queryBallsSince = getBallsSince,
   findMatch = getMatchById
@@ -38,6 +40,42 @@ export function createRealtimeHub({
   const wss = new WebSocketServer({ noServer: true });
   // Map<matchId, Set<ClientState>>
   const clientsByMatch = new Map();
+  // Map<matchId, Array<{ seq: number, raw: string }>> (last 100 committed balls)
+  const recentByMatch = new Map();
+
+  function recordRecentBall(matchId, seq, raw) {
+    let recent = recentByMatch.get(matchId);
+    if (!recent) {
+      recent = [];
+      recentByMatch.set(matchId, recent);
+    }
+    const last = recent[recent.length - 1];
+    if (last && seq <= last.seq) return;
+    recent.push({ seq, raw });
+    if (recent.length > maxRecentBalls) {
+      recent.shift();
+    }
+  }
+
+  // Returns pre-serialized replay items if the in-memory ring buffer fully covers `since`.
+  // Returns null when the DB must be queried (cold start after restart or old `since`).
+  function getMemoryReplay(matchId, since) {
+    const recent = recentByMatch.get(matchId);
+    if (!recent || recent.length === 0) return null;
+
+    const oldestSeq = recent[0].seq;
+    const latestSeq = recent[recent.length - 1].seq;
+
+    // Client is already at or ahead of the latest committed ball — zero DB query needed.
+    if (since >= latestSeq) return [];
+
+    // Ring buffer has every ball strictly after `since` (including `since === oldestSeq - 1`).
+    if (since >= oldestSeq - 1) {
+      return recent.filter((item) => item.seq > since);
+    }
+
+    return null;
+  }
 
   function addClient(client) {
     let set = clientsByMatch.get(client.matchId);
@@ -76,11 +114,16 @@ export function createRealtimeHub({
   // Broadcasts one message to all clients subscribed to `matchId`.
   // Serializes JSON exactly once and never awaits anything slow.
   function broadcast(matchId, payload) {
+    const raw = JSON.stringify(payload);
+    const isBall = payload?.type === "ball" && typeof payload?.seq === "number";
+    const seq = isBall ? payload.seq : null;
+
+    if (isBall) {
+      recordRecentBall(matchId, seq, raw);
+    }
+
     const set = clientsByMatch.get(matchId);
     if (!set || set.size === 0) return;
-
-    const raw = JSON.stringify(payload);
-    const seq = typeof payload?.seq === "number" ? payload.seq : null;
 
     for (const client of set) {
       if (client.mode === "buffering") {
@@ -122,19 +165,30 @@ export function createRealtimeHub({
     }
 
     try {
-      // Step 2: query stored balls with seq > since (live balls keep buffering).
-      const replay = await queryBallsSince(pool, matchId, since);
+      // Step 2: serve replay from the in-memory ring buffer if it fully covers `since`;
+      // otherwise query TiDB/MySQL (live balls keep buffering in both cases).
+      const memReplay = getMemoryReplay(matchId, since);
+      let replayItems;
+      if (memReplay !== null) {
+        replayItems = memReplay;
+      } else {
+        const dbBalls = await queryBallsSince(pool, matchId, since);
+        replayItems = dbBalls.map((ball) => ({
+          seq: ball.seq,
+          raw: JSON.stringify(ball)
+        }));
+      }
+
       if (ws.readyState !== WebSocket.OPEN) {
         removeClient(client);
         return;
       }
 
       // Step 3: send replayed balls in ascending seq order.
-      for (const ball of replay) {
-        const raw = JSON.stringify(ball);
-        if (!sendRaw(client, raw)) return;
-        if (ball.seq > client.lastSentSeq) {
-          client.lastSentSeq = ball.seq;
+      for (const item of replayItems) {
+        if (!sendRaw(client, item.raw)) return;
+        if (item.seq > client.lastSentSeq) {
+          client.lastSentSeq = item.seq;
         }
       }
 
@@ -237,6 +291,12 @@ export function createRealtimeHub({
       let total = 0;
       for (const set of clientsByMatch.values()) total += set.size;
       return total;
+    },
+    getRecentCount(matchId) {
+      return recentByMatch.get(matchId)?.length ?? 0;
+    },
+    clearRecent() {
+      recentByMatch.clear();
     },
     close() {
       clearInterval(heartbeat);

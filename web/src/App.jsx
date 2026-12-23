@@ -1,7 +1,9 @@
 import { useState } from "react";
 import AuthModal from "./components/AuthModal.jsx";
+import LeaderboardTab from "./components/LeaderboardTab.jsx";
 import LiveTab from "./components/LiveTab.jsx";
 import PlaceholderTab from "./components/PlaceholderTab.jsx";
+import PredictTab from "./components/PredictTab.jsx";
 import ScorecardTab from "./components/ScorecardTab.jsx";
 import ScoreHeader from "./components/ScoreHeader.jsx";
 import { useAuth } from "./hooks/useAuth.js";
@@ -20,8 +22,10 @@ export default function App() {
   const [activeTab, setActiveTab] = useState("live");
   const [authOpen, setAuthOpen] = useState(false);
 
-  const { user, login, signup, logout } = useAuth();
-  const { match, scorecard, balls, status, loading, error, retry } = useLiveMatch("demo");
+  const { user, token, login, signup, logout } = useAuth();
+  const { match, scorecard, balls, leaderboard, status, loading, error, retry } =
+    useLiveMatch("demo");
+  const lastBallSeq = balls.length > 0 ? balls[balls.length - 1].seq : 0;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -34,7 +38,6 @@ export default function App() {
         onLogout={logout}
       />
 
-      {/* Offline / reconnecting banners */}
       {status === "offline" && (
         <div
           role="status"
@@ -52,7 +55,6 @@ export default function App() {
         </div>
       )}
 
-      {/* 6-tab navigation bar (scrollable cleanly on 360px screens) */}
       <nav
         aria-label="Match sections"
         className="border-b border-slate-800 bg-slate-950"
@@ -104,10 +106,12 @@ export default function App() {
         )}
 
         {activeTab === "predict" && (
-          <PlaceholderTab
-            phase="Coming in Phase 5"
-            title="Over Predictions"
-            description="Pick the run bucket (0-5, 6-10, or 11+) for the next open over before its first delivery."
+          <PredictTab
+            matchId="demo"
+            token={token}
+            user={user}
+            lastBallSeq={lastBallSeq}
+            onOpenAuth={() => setAuthOpen(true)}
           />
         )}
 
@@ -128,10 +132,11 @@ export default function App() {
         )}
 
         {activeTab === "leaderboard" && (
-          <PlaceholderTab
-            phase="Coming in Phase 5"
-            title="Prediction Leaderboard"
-            description="Live rankings across cycles by total points, exact hits, and time."
+          <LeaderboardTab
+            leaderboard={leaderboard}
+            loading={loading}
+            error={error}
+            onRetry={retry}
           />
         )}
       </main>
