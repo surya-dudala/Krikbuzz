@@ -1,35 +1,147 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import AuthModal from "./components/AuthModal.jsx";
+import LiveTab from "./components/LiveTab.jsx";
+import PlaceholderTab from "./components/PlaceholderTab.jsx";
+import ScorecardTab from "./components/ScorecardTab.jsx";
+import ScoreHeader from "./components/ScoreHeader.jsx";
+import { useAuth } from "./hooks/useAuth.js";
+import { useLiveMatch } from "./hooks/useLiveMatch.js";
+
+const TABS = [
+  { id: "live", label: "Live" },
+  { id: "scorecard", label: "Scorecard" },
+  { id: "predict", label: "Predict" },
+  { id: "chat", label: "Chat" },
+  { id: "ask", label: "Ask" },
+  { id: "leaderboard", label: "Leaderboard" }
+];
 
 export default function App() {
-  const [status, setStatus] = useState("loading");
+  const [activeTab, setActiveTab] = useState("live");
+  const [authOpen, setAuthOpen] = useState(false);
 
-  useEffect(() => {
-    fetch("/api/health")
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("Bad status"))))
-      .then((data) => setStatus(data.status === "ok" ? "ok" : "error"))
-      .catch(() => setStatus("error"));
-  }, []);
+  const { user, login, signup, logout } = useAuth();
+  const { match, scorecard, balls, status, loading, error, retry } = useLiveMatch("demo");
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-xl border border-slate-800 bg-slate-900 p-6 text-center">
-        <h1 className="text-2xl font-bold text-emerald-400">Krikbuzz Live</h1>
-        <p className="mt-2 text-sm text-slate-400">Real-time cricket match centre</p>
-        <p className="mt-4 text-sm" aria-live="polite">
-          API status:{" "}
-          <span
-            className={
-              status === "ok"
-                ? "font-semibold text-emerald-400"
-                : status === "error"
-                  ? "font-semibold text-rose-400"
-                  : "text-slate-300"
-            }
-          >
-            {status}
-          </span>
-        </p>
-      </div>
-    </main>
+    <div className="min-h-screen bg-slate-950 text-slate-100">
+      <ScoreHeader
+        match={match}
+        scorecard={scorecard}
+        status={status}
+        user={user}
+        onOpenAuth={() => setAuthOpen(true)}
+        onLogout={logout}
+      />
+
+      {/* Offline / reconnecting banners */}
+      {status === "offline" && (
+        <div
+          role="status"
+          className="border-b border-rose-500/40 bg-rose-950/70 px-3 py-2 text-center text-xs font-medium text-rose-100"
+        >
+          You are offline. Showing the last received score until connection returns.
+        </div>
+      )}
+      {status === "reconnecting" && (
+        <div
+          role="status"
+          className="border-b border-amber-500/40 bg-amber-950/60 px-3 py-2 text-center text-xs font-medium text-amber-100"
+        >
+          Connection interrupted — reconnecting and catching up missed balls...
+        </div>
+      )}
+
+      {/* 6-tab navigation bar (scrollable cleanly on 360px screens) */}
+      <nav
+        aria-label="Match sections"
+        className="border-b border-slate-800 bg-slate-950"
+      >
+        <div
+          role="tablist"
+          className="mx-auto flex max-w-5xl overflow-x-auto px-2 sm:px-5"
+        >
+          {TABS.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.id)}
+                className={`shrink-0 border-b-2 px-3.5 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400 ${
+                  active
+                    ? "border-emerald-400 text-emerald-300"
+                    : "border-transparent text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
+      <main className="mx-auto max-w-5xl px-3 py-4 sm:px-5 sm:py-5">
+        {activeTab === "live" && (
+          <LiveTab
+            scorecard={scorecard}
+            balls={balls}
+            loading={loading}
+            error={error}
+            onRetry={retry}
+          />
+        )}
+
+        {activeTab === "scorecard" && (
+          <ScorecardTab
+            scorecard={scorecard}
+            loading={loading}
+            error={error}
+            onRetry={retry}
+          />
+        )}
+
+        {activeTab === "predict" && (
+          <PlaceholderTab
+            phase="Coming in Phase 5"
+            title="Over Predictions"
+            description="Pick the run bucket (0-5, 6-10, or 11+) for the next open over before its first delivery."
+          />
+        )}
+
+        {activeTab === "chat" && (
+          <PlaceholderTab
+            phase="Coming in Phase 6"
+            title="Live Fan Chat"
+            description="Moderated real-time chat with English, Hindi, and Hinglish filtering."
+          />
+        )}
+
+        {activeTab === "ask" && (
+          <PlaceholderTab
+            phase="Coming in Phase 7"
+            title="Ask the Match"
+            description="Ask questions about live scores, top scorers, wickets, and run rates."
+          />
+        )}
+
+        {activeTab === "leaderboard" && (
+          <PlaceholderTab
+            phase="Coming in Phase 5"
+            title="Prediction Leaderboard"
+            description="Live rankings across cycles by total points, exact hits, and time."
+          />
+        )}
+      </main>
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onLogin={login}
+        onSignup={signup}
+      />
+    </div>
   );
 }

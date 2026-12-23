@@ -60,10 +60,12 @@ async function run() {
   console.log(`Observing ${opts.balls} balls (${baseSeq + 1}..${targetEndSeq}), disconnecting ${opts.disconnects} random clients mid-run.`);
 
   const clients = [];
-  // Track live arrival timestamps per seq (excludes replayed balls received after reconnect).
-  const liveArrivals = new Map(); // seq -> number[]
-  const deliveryDelays = []; // Date.now() - Date.parse(createdAt) for live receipts
+  // Track live vs replayed messages separately.
+  const liveArrivals = new Map(); // seq -> Array<{ t: number, clientId: number }>
+  const liveDelays = []; // Array<{ delay: number, seq: number, clientId: number }>
   const ballCreatedAt = new Map(); // seq -> ms timestamp from server createdAt
+  let totalLiveMsgs = 0;
+  let totalReplayedMsgs = 0;
   const reconnectingSet = new Set();
 
   // Pick random client indices to disconnect mid-run.
@@ -84,6 +86,9 @@ async function run() {
 
       ws.on("open", () => {
         opened = true;
+        if (isReconnect) {
+          state.reconnectWallAt = Date.now();
+        }
         resolve();
       });
 
@@ -121,17 +126,22 @@ async function run() {
           ballCreatedAt.set(seq, createdMs);
         }
 
-        // Only count live delivery spread (skip catch-up replays on reconnected clients).
-        const isLiveBall = !isReconnect || seq > state.reconnectLiveThreshold;
-        if (isLiveBall && seq <= targetEndSeq) {
-          let arr = liveArrivals.get(seq);
-          if (!arr) {
-            arr = [];
-            liveArrivals.set(seq, arr);
-          }
-          arr.push(now);
-          if (!Number.isNaN(createdMs)) {
-            deliveryDelays.push(wallNow - createdMs);
+        // Classify live vs replayed: balls created before a reconnect finished are catch-up replays.
+        const isLiveBall = !isReconnect || Number.isNaN(createdMs) || createdMs > state.reconnectWallAt;
+        if (seq <= targetEndSeq) {
+          if (isLiveBall) {
+            totalLiveMsgs += 1;
+            let arr = liveArrivals.get(seq);
+            if (!arr) {
+              arr = [];
+              liveArrivals.set(seq, arr);
+            }
+            arr.push({ t: now, clientId: state.id });
+            if (!Number.isNaN(createdMs)) {
+              liveDelays.push({ delay: wallNow - createdMs, seq, clientId: state.id });
+            }
+          } else {
+            totalReplayedMsgs += 1;
           }
         }
 
@@ -169,6 +179,7 @@ async function run() {
       duplicates: 0,
       outOfOrder: 0,
       reconnectLiveThreshold: baseSeq,
+      reconnectWallAt: 0,
       closing: false
     };
     clients.push(state);
@@ -206,12 +217,26 @@ async function run() {
   }
 
   const spreads = [];
+  let slowestSpreadInfo = null;
   for (let s = baseSeq + 1; s <= targetEndSeq; s += 1) {
     const arr = liveArrivals.get(s) || [];
     if (arr.length < 2) continue;
-    const min = Math.min(...arr);
-    const max = Math.max(...arr);
-    spreads.push(max - min);
+    let minEntry = arr[0];
+    let maxEntry = arr[0];
+    for (const entry of arr) {
+      if (entry.t < minEntry.t) minEntry = entry;
+      if (entry.t > maxEntry.t) maxEntry = entry;
+    }
+    const spread = maxEntry.t - minEntry.t;
+    spreads.push(spread);
+    if (!slowestSpreadInfo || spread > slowestSpreadInfo.spread) {
+      slowestSpreadInfo = {
+        seq: s,
+        clientId: maxEntry.clientId,
+        fastestClientId: minEntry.clientId,
+        spread
+      };
+    }
   }
   spreads.sort((a, b) => a - b);
 
@@ -219,10 +244,22 @@ async function run() {
   const p95 = percentile(spreads, 95);
   const maxSpread = spreads.length > 0 ? spreads[spreads.length - 1] : 0;
 
-  deliveryDelays.sort((a, b) => a - b);
-  const delayP50 = percentile(deliveryDelays, 50);
-  const delayP95 = percentile(deliveryDelays, 95);
-  const delayMax = deliveryDelays.length > 0 ? deliveryDelays[deliveryDelays.length - 1] : 0;
+  const rawDelayValues = liveDelays.map((d) => d.delay).sort((a, b) => a - b);
+  const clockOffset = percentile(rawDelayValues, 50);
+  const correctedEntries = liveDelays.map((d) => ({
+    ...d,
+    corrected: d.delay - clockOffset
+  }));
+  const correctedValues = correctedEntries.map((d) => d.corrected).sort((a, b) => a - b);
+  const corrP50 = percentile(correctedValues, 50);
+  const corrP95 = percentile(correctedValues, 95);
+  const corrMax = correctedValues.length > 0 ? correctedValues[correctedValues.length - 1] : 0;
+  let slowestDelayInfo = null;
+  for (const entry of correctedEntries) {
+    if (!slowestDelayInfo || entry.corrected > slowestDelayInfo.corrected) {
+      slowestDelayInfo = entry;
+    }
+  }
 
   const ballGaps = [];
   for (let s = baseSeq + 2; s <= targetEndSeq; s += 1) {
@@ -239,15 +276,24 @@ async function run() {
   console.log("\n=== Load Test Report ===");
   console.log(`Clients:             ${opts.clients} (${toDisconnect.size} disconnected & reconnected)`);
   console.log(`Balls observed:      ${opts.balls} (seq ${baseSeq + 1}..${targetEndSeq})`);
+  console.log(`Live msgs:           ${totalLiveMsgs}`);
+  console.log(`Replayed msgs:       ${totalReplayedMsgs}`);
   console.log(`Missing seqs:        ${totalMissing}`);
   console.log(`Duplicate seqs:      ${totalDuplicates}`);
   console.log(`Out-of-order msgs:   ${totalOutOfOrder}`);
   console.log(`Spread p50 (ms):     ${p50.toFixed(2)}`);
   console.log(`Spread p95 (ms):     ${p95.toFixed(2)}`);
   console.log(`Spread max (ms):     ${maxSpread.toFixed(2)}`);
-  console.log(`Delay p50 (ms):      ${delayP50.toFixed(2)}  (createdAt -> receipt; affected by client/server clock skew)`);
-  console.log(`Delay p95 (ms):      ${delayP95.toFixed(2)}  (createdAt -> receipt; affected by client/server clock skew)`);
-  console.log(`Delay max (ms):      ${delayMax.toFixed(2)}  (createdAt -> receipt; affected by client/server clock skew)`);
+  if (slowestSpreadInfo) {
+    console.log(`Slowest spread:      seq=${slowestSpreadInfo.seq}, client=${slowestSpreadInfo.clientId} (fastest client=${slowestSpreadInfo.fastestClientId}, spread=${slowestSpreadInfo.spread.toFixed(2)}ms)`);
+  }
+  console.log(`Clock offset (ms):   ${clockOffset.toFixed(2)}  (median raw delay; subtracted below)`);
+  console.log(`Live delay p50 (ms): ${corrP50.toFixed(2)}  (clock-offset-corrected)`);
+  console.log(`Live delay p95 (ms): ${corrP95.toFixed(2)}  (clock-offset-corrected)`);
+  console.log(`Live delay max (ms): ${corrMax.toFixed(2)}  (clock-offset-corrected)`);
+  if (slowestDelayInfo) {
+    console.log(`Slowest live delay:  seq=${slowestDelayInfo.seq}, client=${slowestDelayInfo.clientId} (raw=${slowestDelayInfo.delay.toFixed(2)}ms, corrected=${slowestDelayInfo.corrected.toFixed(2)}ms)`);
+  }
   console.log(`Ball gap p50 (ms):   ${gapP50.toFixed(2)}  (server createdAt delta)`);
   console.log(`Ball gap max (ms):   ${gapMax.toFixed(2)}  (must be < 3000 ms)`);
 
@@ -256,13 +302,14 @@ async function run() {
   if (totalDuplicates > 0) failures.push(`duplicates=${totalDuplicates}`);
   if (totalOutOfOrder > 0) failures.push(`outOfOrder=${totalOutOfOrder}`);
   if (maxSpread > 1000) failures.push(`maxSpread=${maxSpread.toFixed(2)}ms > 1000ms`);
+  if (corrMax > 1000) failures.push(`maxCorrectedDelay=${corrMax.toFixed(2)}ms > 1000ms`);
   if (gapMax >= 3000) failures.push(`maxBallGap=${gapMax.toFixed(2)}ms >= 3000ms`);
 
   if (failures.length > 0) {
     console.error(`\nFAIL: load test thresholds violated (${failures.join(", ")}).`);
     process.exit(1);
   }
-  console.log("\nPASS: zero missing/duplicate/out-of-order, max spread <= 1000 ms, max ball gap < 3000 ms.");
+  console.log("\nPASS: zero missing/duplicate/out-of-order, max spread <= 1000 ms, max corrected live delay <= 1000 ms, max ball gap < 3000 ms.");
 }
 
 run().catch((err) => {

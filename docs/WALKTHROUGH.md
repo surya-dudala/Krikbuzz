@@ -138,3 +138,35 @@ This file is updated after every phase to prepare for the 20-minute code walkthr
    A 30-second ping/pong heartbeat terminates unresponsive sockets, and any socket whose `ws.bufferedAmount` exceeds 1 MB is terminated and removed before it can exhaust server memory.
 4. **Why is `hub.broadcast` safe when the ticker and admin `/simulate` fire at the same time?**
    `advanceMatch` runs inside a per-match promise queue (`runExclusive`) and a MySQL `SELECT ... FOR UPDATE` transaction, so each call commits and calls `onBall` in strict `seq` order before the next one begins.
+
+---
+
+## Phase 4: Mobile-First Web App (M7 core)
+
+### What was built
+- **Single `useLiveMatch` hook** (`web/src/hooks/useLiveMatch.js`):
+  - Loads `GET /api/matches/:id/scorecard` first to get the current match state without downloading the full 6-hour replay history.
+  - Connects `/ws?matchId=demo&since=<max(0, currentSeq - 20)>` so only the latest ~20 balls populate the feed on first open.
+  - Reconnects with **exponential backoff + random jitter**, sending `lastSeq`, de-duplicating with a `Set`, and filling any detected `seq` gap via `GET /api/matches/:id/balls?since=<lastSeq>`.
+  - Tracks `connecting`, `live`, `reconnecting`, `offline`, and `error` states.
+- **Auth & API client** (`web/src/api/client.js`, `web/src/hooks/useAuth.js`, `web/src/components/AuthModal.jsx`):
+  - Signup, login, and logout persisted in `localStorage`, Bearer header attached automatically on authenticated calls.
+  - Accessible modal (`role="dialog"`, `aria-modal`, Escape to close, labelled inputs, visible focus rings).
+- **Dark cricket broadcast UI** (360 px mobile-first up to 1280 px desktop):
+  - `ScoreHeader.jsx`: sticky scoreboard with `aria-live="polite"` on the score readout, status pill (`LIVE`, `Reconnecting`, `Offline`), and auth button.
+  - `LiveTab.jsx` & `BallBadge.jsx`: current batters/bowler, recent balls strip, and ball-by-ball commentary feed with distinct **W** (rose), **4** (sky), **6** (amber), and extra highlights.
+  - `ScorecardTab.jsx`: Innings 1 & 2 tabs with batting card, extras, bowling card, and fall of wickets.
+  - `PlaceholderTab.jsx`: clean placeholders for Predict (Phase 5), Chat (Phase 6), Ask (Phase 7), and Leaderboard (Phase 5).
+  - Loading, empty, error, offline, and reconnecting states throughout.
+
+### Key files
+- `web/src/api/client.js`
+- `web/src/hooks/useOnline.js`, `web/src/hooks/useAuth.js`, `web/src/hooks/useLiveMatch.js`
+- `web/src/components/BallBadge.jsx`, `web/src/components/ScoreHeader.jsx`, `web/src/components/LiveTab.jsx`, `web/src/components/ScorecardTab.jsx`, `web/src/components/AuthModal.jsx`, `web/src/components/PlaceholderTab.jsx`
+- `web/src/App.jsx`
+
+### Why this design
+- **Only last ~20 balls on initial open**: after 6 hours of ticking every 2.5 s, there are ~8,640 balls retained. Fetching `since = currentSeq - 20` keeps first load instant on mobile networks.
+- **Scorecard from server `computeScorecard`**: avoids duplicating cricket scoring rules in two places (server + browser). A 150 ms debounce collapses bursts during initial replay into a single scorecard refresh.
+- **Exponential backoff + jitter**: if the server restarts, 50 (or 5,000) clients spread out their reconnect attempts instead of hitting `/ws` at the exact same millisecond.
+- **`aria-live="polite"` on score only**: screen readers announce score changes without interrupting users for every chat message later.
