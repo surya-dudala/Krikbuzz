@@ -97,3 +97,44 @@ This file is updated after every phase to prepare for the 20-minute code walkthr
    Two layers: an in-process promise queue (`runExclusive`) per `matchId` AND a database row lock (`SELECT ... FOR UPDATE` on `matches`).
 5. **What happens to old demo balls after 6 hours?**
    `pruneOldBalls` deletes only rows in `balls` older than 6 hours (`UTC_TIMESTAMP(3)`). `matches.current_seq`, `users`, and `predictions` are never pruned, so `seq` keeps rising and leaderboards stay intact.
+
+---
+
+## Phase 3: WebSocket Hub & 50-Client Load Test (M3)
+
+### What was built
+- **Plain `ws` WebSocket hub** (`server/src/realtime/hub.js`) attached to the same HTTP server (`noServer: true` + `upgrade` handler on `/ws`):
+  - Parses `/ws?matchId=<id>&since=<seq>` (no token required). Rejects missing `matchId` or invalid `since` with HTTP `400`, and unknown matches with HTTP `404`.
+  - Exact 5-step connect protocol to prevent any gap or duplicate between replay and live:
+    1. Register the socket and start **buffering** live balls immediately.
+    2. Query stored balls with `seq > since` (`since=0` replays all retained balls; no `since` skips replay and goes straight to live).
+    3. Send replayed balls in ascending `seq` order, tracking `lastSentSeq`.
+    4. Flush buffered live balls, skipping any message with `seq <= lastSentSeq`.
+    5. Switch the client to `live` mode.
+  - Serializes each ball JSON **once** per broadcast (`JSON.stringify(payload)`), pushes `{ raw, seq }` to buffering clients, and never awaits anything slow in the broadcast path.
+  - Ping/pong heartbeat drops dead sockets (`heartbeatMs = 30_000`), terminates slow clients whose `bufferedAmount > 1 MB`, and shuts down cleanly via `hub.close()`.
+- **Shared `onBall` hook** (`server/src/index.js`): both the 2.5s ticker and admin `POST /api/matches/:id/simulate` call `hub.broadcast(ball.matchId, ball)` only **after** DB commit.
+- **50-client load test** (`scripts/loadtest.js`): opens 50 clients (configurable via `--url`, `--clients`, `--disconnects`, `--balls`), disconnects 10 random clients mid-run and reconnects them with their `lastSeq`, counts missing/duplicate/out-of-order messages, measures per-ball spread (`p50`, `p95`, `max`), and exits non-zero on any missing/duplicate/out-of-order ball or `max > 1000 ms`.
+- **Integration tests** (`server/tests/realtime.test.js`): invalid upgrade params, unknown match, no `since` (live only + REST shape match), `since=0`, replay after reconnect, live balls inserted **during** replay (zero gaps/duplicates), and strictly ordered broadcast during overlapping simulate + engine calls.
+
+### Key files
+- `server/src/realtime/hub.js`
+- `server/src/index.js`
+- `server/tests/realtime.test.js`
+- `scripts/loadtest.js`
+
+### Why this design
+- **Plain `ws` instead of Socket.IO**: matches the exact grader contract (`/ws?matchId=<id>&since=<seq>`) and avoids extra framing overhead.
+- **`noServer: true` + `upgrade` handler**: lets us validate `matchId`, `since`, and match existence before accepting the socket, returning clean HTTP `400`/`404` responses.
+- **Buffer → replay → flush → live**: eliminates the classic race where a ball is committed while the replay SQL query is running. Skipping `seq <= lastSentSeq` prevents duplicates when the same ball appears in both replay and buffer.
+- **Serialize once**: when 50 clients (or 5,000) are connected, `JSON.stringify` runs once per ball instead of once per client.
+
+### Likely interview questions & answers
+1. **What happens if a ball arrives during the replay DB query?**
+   Because we register the socket and start buffering *before* running `SELECT ... WHERE seq > ?`, that ball lands in the client's buffer. After replay finishes, we flush the buffer and skip any `seq <= lastSentSeq`. Result: zero gaps, zero duplicates.
+2. **What is the difference between no `since` and `since=0`?**
+   No `since` starts directly in `live` mode (only future balls). `since=0` runs the replay query for all retained balls (`seq > 0`), flushes any buffered balls, then switches to `live`.
+3. **How do you protect the server from a slow or dead WebSocket client?**
+   A 30-second ping/pong heartbeat terminates unresponsive sockets, and any socket whose `ws.bufferedAmount` exceeds 1 MB is terminated and removed before it can exhaust server memory.
+4. **Why is `hub.broadcast` safe when the ticker and admin `/simulate` fire at the same time?**
+   `advanceMatch` runs inside a per-match promise queue (`runExclusive`) and a MySQL `SELECT ... FOR UPDATE` transaction, so each call commits and calls `onBall` in strict `seq` order before the next one begins.
