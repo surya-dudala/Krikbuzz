@@ -7,6 +7,7 @@ import { runMigrations } from "./db/migrate.js";
 import { createPool } from "./db/pool.js";
 import { seedDatabase } from "./db/seed.js";
 import { logger } from "./logger.js";
+import { startTicker } from "./sim/ticker.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -21,12 +22,15 @@ async function main() {
   const app = createApp({ pool, config, staticDir });
   const server = http.createServer(app);
 
+  const ticker = startTicker({ pool, matchId: "demo" });
+
   server.listen(config.PORT, () => {
     logger.info("Server listening", { port: config.PORT, env: config.NODE_ENV });
   });
 
   const shutdown = (signal) => {
     logger.info("Shutting down", { signal });
+    ticker.stop();
     server.close(async () => {
       await pool.end();
       process.exit(0);

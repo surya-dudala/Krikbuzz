@@ -51,3 +51,49 @@ This file is updated after every phase to prepare for the 20-minute code walkthr
    In `app.js`, `app.use("/api", notFoundHandler)` is mounted *before* the SPA static fallback `app.get("*", ...)`, so broken API calls always get proper JSON 404s.
 6. **Why no TypeScript?**
    The project uses plain ES module JavaScript so Node runs `server/src/index.js` directly with zero compilation step, keeping the codebase smaller and easier to explain line by line.
+
+---
+
+## Phase 2: Simulator, Live Feed & Scorecard (M2)
+
+### What was built
+- **Fictional teams & squads** (`server/src/sim/teams.js`): `Coastal Royals` and `Deccan Strikers` (11 fictional players each; bowlers rotate from slots 6–10).
+- **Deterministic commentary template** (`server/src/sim/template.js`): instant fallback line (max 160 chars) using only that ball's data.
+- **6 pre-built seeded T20 scripts** (`server/src/sim/scripts.js`): reproducible `mulberry32` PRNG builds 6 complete T20 scripts (2 innings, max 20 overs, max 10 wickets, innings 2 ends when target is passed, strike rotation on odd bat/bye/legbye runs, end-of-over swap). Rotated via `script_index = (script_index + 1) % 6` so AI commentary in Phase 7 can be cached and reused across loops.
+- **Pure `computeScorecard(balls)`** (`server/src/matches/scorecard.js`): derives batting card, bowling card, extras breakdown, fall of wickets, overs (`overs.balls`), run rate (`runs * 6 / legalBalls`, `0` when none), target, required runs/rate, and result purely from stored balls.
+- **Match & ball repository** (`server/src/matches/repo.js`): parameterised queries for matches, `seq > since` ascending replay, current cycle balls, and 6-hour ball pruning (`pruneOldBalls` deletes only old `balls`, never `users` or `predictions`). Maps DB column `over_num` → API field `over`.
+- **Race-free simulator engine** (`server/src/sim/engine.js`):
+  - Per-match in-process promise queue (`runExclusive`) prevents overlapping ticker/simulate work.
+  - Inside a single MySQL transaction with `SELECT ... FROM matches WHERE id = ? FOR UPDATE`, computes **`seq = current_seq + 1`** in our own code (never relying on `AUTO_INCREMENT`, because TiDB Cloud can leave gaps).
+  - Order of work per ball: **build → INSERT → COMMIT → `onBall` broadcast callback**.
+  - Never resets `seq` on new innings, new `cycle`/`script_index`, or server restart.
+- **Single non-overlapping ticker** (`server/src/sim/ticker.js`): chained `setTimeout` every `2500 ms` (never blind `setInterval`), started on server boot for `demo` and stopped cleanly on `SIGINT`/`SIGTERM`. Runs 6-hour ball pruning every 5 minutes.
+- **API routes** (`server/src/matches/routes.js`):
+  - `GET /api/matches` (public)
+  - `GET /api/matches/:id/balls?since=<seq>` (public, ascending)
+  - `GET /api/matches/:id/scorecard` (public, derived from current cycle)
+  - `POST /api/matches/:id/simulate` (admin only, `{ count }` default 1, max 36)
+
+### Key files
+- `server/src/sim/teams.js`, `server/src/sim/template.js`, `server/src/sim/scripts.js`, `server/src/sim/engine.js`, `server/src/sim/ticker.js`
+- `server/src/matches/scorecard.js`, `server/src/matches/repo.js`, `server/src/matches/routes.js`
+- `server/src/app.js`, `server/src/index.js`
+- `server/tests/scorecard.test.js`, `server/tests/sim.test.js`
+
+### Why this design
+- **Own `seq` counter instead of `AUTO_INCREMENT`**: TiDB Cloud allocates `AUTO_INCREMENT` IDs in batches across nodes, which causes gaps. Updating `matches.current_seq` under `SELECT ... FOR UPDATE` produces strictly contiguous, gap-free `seq` (`1, 2, 3, ...`) per match.
+- **Chained `setTimeout` instead of `setInterval`**: if a database tick takes 3 seconds because of network latency, `setInterval` would fire another overlapping tick. Chained `setTimeout` schedules the next tick only after the previous one finishes.
+- **Order: `build → INSERT → COMMIT → onBall`**: no client can ever receive a ball that was rolled back or never stored.
+- **Pure `computeScorecard(balls)`**: easy to unit test every cricket edge case (wides, no-balls, byes, leg byes, run outs, chases) without touching the database.
+
+### Likely interview questions & answers
+1. **Why not use `AUTO_INCREMENT` as `seq`?**
+   `AUTO_INCREMENT` is global across matches, resets or leaves gaps on rollbacks, and leaves large gaps on distributed MySQL-compatible DBs like TiDB. Generating `current_seq + 1` inside a row-locked transaction makes `seq` per-match, gap-free, and restart-safe.
+2. **What happens if a wide is bowled on ball 1 of an over?**
+   It adds 1 run to the team and bowler, increments `extras.wide`, does **not** increment `legalBalls` or the batter's balls faced, and still stores `over = 1` so predictions for over 1 lock immediately on that delivery.
+3. **Why are byes and leg byes not charged to the bowler?**
+   In cricket rules, byes and leg byes are team extras, not bowler runs. Our `computeScorecard` adds them to team total and `extras`, not `bowler.runs`.
+4. **How do you guarantee two ticks or a tick and `/simulate` never collide?**
+   Two layers: an in-process promise queue (`runExclusive`) per `matchId` AND a database row lock (`SELECT ... FOR UPDATE` on `matches`).
+5. **What happens to old demo balls after 6 hours?**
+   `pruneOldBalls` deletes only rows in `balls` older than 6 hours (`UTC_TIMESTAMP(3)`). `matches.current_seq`, `users`, and `predictions` are never pruned, so `seq` keeps rising and leaderboards stay intact.

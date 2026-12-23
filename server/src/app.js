@@ -3,8 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { createAuthRouter } from "./auth/routes.js";
 import { errorHandler, notFoundHandler } from "./errors.js";
+import { createMatchesRouter } from "./matches/routes.js";
 
-export function createApp({ pool, config, staticDir }) {
+export function createApp({ pool, config, staticDir, onBall }) {
   const app = express();
 
   app.disable("x-powered-by");
@@ -22,6 +23,7 @@ export function createApp({ pool, config, staticDir }) {
   });
 
   app.use("/api/auth", createAuthRouter(pool, config));
+  app.use("/api/matches", createMatchesRouter(pool, config, { onBall }));
 
   // Unknown API routes return JSON 404 instead of the SPA HTML shell.
   app.use("/api", notFoundHandler);
