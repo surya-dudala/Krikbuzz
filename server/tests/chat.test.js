@@ -99,6 +99,37 @@ describe("Phase 6: Moderation & Rate Limiter unit tests", () => {
     clock += 10_001;
     expect(limiter.consume("u1").allowed).toBe(true);
   });
+
+  it("requests JSON schema and falls back to local filter on invalid LLM JSON shape", async () => {
+    let sawSchema = false;
+    const invalidShapeResponses = [
+      [{ blocked: false }],
+      { blocked: "false" },
+      { allow: true },
+      "not-an-object"
+    ];
+
+    for (const badPayload of invalidShapeResponses) {
+      const fakeLlm = {
+        name: "bad-json-fake",
+        async generateJson({ responseSchema }) {
+          if (responseSchema?.required?.includes("blocked")) sawSchema = true;
+          return badPayload;
+        }
+      };
+
+      const safe = await moderateMessage("Great cover drive!", { llmProvider: fakeLlm });
+      expect(safe.blocked).toBe(false);
+      expect(safe.source).toBe("local_fallback");
+
+      // Local filter still blocks abusive text even when LLM returns garbage.
+      const abusive = await moderateMessage("f*u*c*k", { llmProvider: fakeLlm });
+      expect(abusive.blocked).toBe(true);
+      expect(abusive.source).toBe("local");
+    }
+
+    expect(sawSchema).toBe(true);
+  });
 });
 
 describe("Phase 6: Chat API & WebSocket Broadcast (M5)", () => {
@@ -241,5 +272,26 @@ describe("Phase 6: Chat API & WebSocket Broadcast (M5)", () => {
     } finally {
       ws.close();
     }
+  });
+
+  it("GET /api/matches/:id/chat returns latest 50 messages in ascending order", async () => {
+    const [users] = await pool.execute("SELECT id, name FROM users WHERE email = ?", [
+      "chatter@test.krikbuzz.local"
+    ]);
+    const user = users[0];
+
+    for (let i = 1; i <= 55; i += 1) {
+      await pool.execute(
+        `INSERT INTO chat_messages (match_id, user_id, user_name, text, created_at)
+         VALUES ('demo', ?, ?, ?, DATE_ADD('2026-12-24 10:00:00', INTERVAL ? SECOND))`,
+        [user.id, user.name, `msg-${i}`, i]
+      );
+    }
+
+    const res = await request(baseUrl).get("/api/matches/demo/chat");
+    expect(res.status).toBe(200);
+    expect(res.body.messages).toHaveLength(50);
+    expect(res.body.messages[0].text).toBe("msg-6");
+    expect(res.body.messages[49].text).toBe("msg-55");
   });
 });

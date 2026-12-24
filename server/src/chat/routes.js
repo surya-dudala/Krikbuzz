@@ -46,13 +46,19 @@ export function createChatRouter(pool, config, { llmProvider = null, onChat } = 
         throw new AppError(404, `Match not found: ${req.params.id}`);
       }
 
+      // TiDB / mysql2 prepared statements reject bound `LIMIT ?`; validate integer range and inline it
+      // while keeping all user input (`match.id`) parameterised.
+      const safeLimit = Number.isInteger(CHAT_HISTORY_LIMIT) && CHAT_HISTORY_LIMIT > 0 && CHAT_HISTORY_LIMIT <= 200
+        ? CHAT_HISTORY_LIMIT
+        : 50;
+
       const [rows] = await pool.execute(
         `SELECT id, match_id, user_id, user_name, text, created_at
          FROM chat_messages
          WHERE match_id = ?
          ORDER BY created_at DESC, id DESC
-         LIMIT ?`,
-        [match.id, CHAT_HISTORY_LIMIT]
+         LIMIT ${safeLimit}`,
+        [match.id]
       );
 
       res.json({ messages: rows.reverse().map(mapChatRow) });

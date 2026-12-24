@@ -20,7 +20,7 @@ export function withResilience(
     isCircuitOpen() {
       return now() < openUntil;
     },
-    async generateJson({ systemPrompt, userText, timeoutMs = 2000 }) {
+    async generateJson({ systemPrompt, userText, timeoutMs = 2000, responseSchema }) {
       if (now() < openUntil) {
         const err = new Error(`LLM circuit open for ${baseProvider.name}`);
         err.code = "CIRCUIT_OPEN";
@@ -40,7 +40,12 @@ export function withResilience(
 
       try {
         const result = await Promise.race([
-          baseProvider.generateJson({ systemPrompt, userText, signal: controller.signal }),
+          baseProvider.generateJson({
+            systemPrompt,
+            userText,
+            responseSchema,
+            signal: controller.signal
+          }),
           timeoutPromise
         ]);
         consecutiveFailures = 0;
@@ -70,8 +75,13 @@ export function createGeminiProvider({ apiKey, model = "gemini-3.5-flash-lite" }
   const trimmedKey = apiKey.trim();
   const baseProvider = {
     name: "gemini",
-    async generateJson({ systemPrompt, userText, signal }) {
+    async generateJson({ systemPrompt, userText, responseSchema, signal }) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+      const generationConfig = {
+        responseMimeType: "application/json",
+        temperature: 0,
+        ...(responseSchema ? { responseSchema } : {})
+      };
       const res = await fetch(url, {
         method: "POST",
         headers: {
@@ -82,10 +92,7 @@ export function createGeminiProvider({ apiKey, model = "gemini-3.5-flash-lite" }
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ role: "user", parts: [{ text: userText }] }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0
-          }
+          generationConfig
         })
       });
 
@@ -98,7 +105,12 @@ export function createGeminiProvider({ apiKey, model = "gemini-3.5-flash-lite" }
       if (typeof rawText !== "string") {
         throw new Error("Gemini returned no text content");
       }
-      return JSON.parse(rawText);
+      // Strip optional markdown code fences if a model wraps JSON in ```json ... ```.
+      const cleaned = rawText
+        .trim()
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/, "");
+      return JSON.parse(cleaned);
     }
   };
 

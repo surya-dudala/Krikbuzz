@@ -6,6 +6,15 @@ const llmModerationSchema = z.object({
   reason: z.string().optional()
 });
 
+const MODERATION_RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    blocked: { type: "BOOLEAN" },
+    reason: { type: "STRING" }
+  },
+  required: ["blocked"]
+};
+
 // Single-word or compact abusive terms in English, Hinglish, and Hindi (Devanagari).
 // Matched against normalized tokens and collapsed spaced/symbol spellings.
 const BLOCKLIST_TERMS = [
@@ -120,12 +129,16 @@ export async function moderateMessage(text, { llmProvider = null, timeoutMs = 20
       systemPrompt: MODERATION_SYSTEM_PROMPT,
       // Wrap user text as JSON data so prompt injections are clearly delimited.
       userText: JSON.stringify({ message: text }),
+      responseSchema: MODERATION_RESPONSE_SCHEMA,
       timeoutMs
     });
 
     const parsed = llmModerationSchema.safeParse(raw);
     if (!parsed.success) {
-      logger.warn("LLM moderation returned invalid JSON shape");
+      logger.warn("LLM moderation returned invalid JSON shape", {
+        type: Array.isArray(raw) ? "array" : typeof raw,
+        keys: raw && typeof raw === "object" && !Array.isArray(raw) ? Object.keys(raw) : []
+      });
       return { blocked: false, source: "local_fallback" };
     }
 
