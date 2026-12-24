@@ -42,6 +42,9 @@ export function createRealtimeHub({
   const clientsByMatch = new Map();
   // Map<matchId, Array<{ seq: number, raw: string }>> (last 100 committed balls)
   const recentByMatch = new Map();
+  // Short TTL cache of verified match IDs so simultaneous WS connects don't storm the DB pool.
+  const matchCache = new Map(); // matchId -> expiresAt ms
+  const MATCH_CACHE_TTL_MS = 60_000;
 
   function recordRecentBall(matchId, seq, raw) {
     let recent = recentByMatch.get(matchId);
@@ -245,19 +248,23 @@ export function createRealtimeHub({
       return;
     }
 
-    try {
-      const match = await findMatch(pool, matchId);
-      if (!match) {
-        rejectUpgrade(socket, 404, `Match not found: ${matchId}`);
+    const cachedExpiry = matchCache.get(matchId);
+    if (!cachedExpiry || Date.now() >= cachedExpiry) {
+      try {
+        const match = await findMatch(pool, matchId);
+        if (!match) {
+          rejectUpgrade(socket, 404, `Match not found: ${matchId}`);
+          return;
+        }
+        matchCache.set(matchId, Date.now() + MATCH_CACHE_TTL_MS);
+      } catch (err) {
+        logger.error("WebSocket upgrade DB check failed", {
+          matchId,
+          error: err instanceof Error ? err.message : String(err)
+        });
+        rejectUpgrade(socket, 500, "Internal server error");
         return;
       }
-    } catch (err) {
-      logger.error("WebSocket upgrade DB check failed", {
-        matchId,
-        error: err instanceof Error ? err.message : String(err)
-      });
-      rejectUpgrade(socket, 500, "Internal server error");
-      return;
     }
 
     wss.handleUpgrade(req, socket, head, (ws) => {
@@ -297,6 +304,7 @@ export function createRealtimeHub({
     },
     clearRecent() {
       recentByMatch.clear();
+      matchCache.clear();
     },
     close() {
       clearInterval(heartbeat);
