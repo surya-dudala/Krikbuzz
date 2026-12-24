@@ -1,6 +1,7 @@
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createGeminiProvider } from "./ai/provider.js";
 import { createApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { runMigrations } from "./db/migrate.js";
@@ -27,9 +28,20 @@ async function main() {
   const onLeaderboard = (matchId, msg) => {
     if (hub) hub.broadcast(matchId, msg);
   };
+  const onChat = (matchId, msg) => {
+    if (hub) hub.broadcast(matchId, msg);
+  };
+  const llmProvider = createGeminiProvider({
+    apiKey: config.GEMINI_API_KEY,
+    model: config.GEMINI_MODEL
+  });
+  logger.info("LLM provider initialized", {
+    enabled: Boolean(llmProvider),
+    model: llmProvider ? config.GEMINI_MODEL : null
+  });
 
   const staticDir = path.resolve(__dirname, "../../web/dist");
-  const app = createApp({ pool, config, staticDir, onBall, onLeaderboard });
+  const app = createApp({ pool, config, staticDir, onBall, onLeaderboard, onChat, llmProvider });
   const server = http.createServer(app);
   hub = createRealtimeHub({ server, pool });
 

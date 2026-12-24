@@ -1,5 +1,6 @@
 import { useState } from "react";
 import AuthModal from "./components/AuthModal.jsx";
+import ChatTab from "./components/ChatTab.jsx";
 import LeaderboardTab from "./components/LeaderboardTab.jsx";
 import LiveTab from "./components/LiveTab.jsx";
 import PlaceholderTab from "./components/PlaceholderTab.jsx";
@@ -23,7 +24,7 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false);
 
   const { user, token, login, signup, logout } = useAuth();
-  const { match, scorecard, balls, leaderboard, status, loading, error, retry } =
+  const { match, scorecard, balls, leaderboard, chatMessages, status, loading, error, isOnline, retry } =
     useLiveMatch("demo");
   const lastBallSeq = balls.length > 0 ? balls[balls.length - 1].seq : 0;
 
@@ -116,10 +117,13 @@ export default function App() {
         )}
 
         {activeTab === "chat" && (
-          <PlaceholderTab
-            phase="Coming in Phase 6"
-            title="Live Fan Chat"
-            description="Moderated real-time chat with English, Hindi, and Hinglish filtering."
+          <ChatTab
+            matchId="demo"
+            token={token}
+            user={user}
+            liveMessages={chatMessages}
+            isOnline={isOnline}
+            onOpenAuth={() => setAuthOpen(true)}
           />
         )}
 

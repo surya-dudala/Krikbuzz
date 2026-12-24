@@ -17,6 +17,7 @@ export function useLiveMatch(matchId = "demo") {
   const [scorecard, setScorecard] = useState(null);
   const [balls, setBalls] = useState([]);
   const [leaderboard, setLeaderboard] = useState([]);
+  const [chatMessages, setChatMessages] = useState([]);
   const [status, setStatus] = useState("connecting"); // connecting | live | reconnecting | offline | error
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -139,6 +140,14 @@ export function useLiveMatch(matchId = "demo") {
           setLeaderboard(msg.leaderboard);
           return;
         }
+        if (msg.type === "chat" && typeof msg.id === "number") {
+          setChatMessages((prev) => {
+            if (prev.some((m) => m.id === msg.id)) return prev;
+            const next = [...prev, msg];
+            return next.length > 100 ? next.slice(next.length - 100) : next;
+          });
+          return;
+        }
         if (msg.type !== "ball" || typeof msg.seq !== "number") return;
 
         // Detect gaps (e.g. dropped frame) and fill via REST before advancing.
@@ -235,6 +244,7 @@ export function useLiveMatch(matchId = "demo") {
     scorecard,
     balls,
     leaderboard,
+    chatMessages,
     status: isOnline ? status : "offline",
     loading,
     error,

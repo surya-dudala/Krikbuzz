@@ -210,3 +210,35 @@ This file is updated after every phase to prepare for the 20-minute code walkthr
    Every `UPDATE` filters by `WHERE id = ? AND status = 'pending' AND points IS NULL`. Once scored or voided, a second run updates 0 rows.
 4. **What happens if an innings ends mid-over (e.g. wicket 10 or chase complete)?**
    Any over with ≥ 1 delivery is scored on the runs actually conceded (including extras); any predicted over with 0 deliveries is marked `void` with `points = NULL`.
+
+---
+
+## Phase 6: Fan Chat & Moderation (M5)
+
+### What was built
+- **Resilient `LlmProvider`** (`server/src/ai/provider.js`): Gemini REST client using `x-goog-api-key` header (default model `gemini-3.5-flash-lite` via `GEMINI_MODEL`), wrapped in `withResilience` with strict per-call `AbortController` timeout and a circuit breaker (opens after 3 consecutive failures for 30 s).
+- **Atomic sliding-window rate limiter** (`server/src/chat/rateLimit.js`): 5 messages / 10 s per user. Checks and records synchronously before any `await`, so parallel requests cannot bypass it and blocked (`422`) messages still count.
+- **Two-layer moderation** (`server/src/chat/moderation.js`):
+  1. **Local filter:** English, Hindi (Devanagari), and Hinglish blocklist with leet folding, repeated-char collapsing, zero-width stripping, and spaced/symbol detection (`f u c k`, `f*u*c*k`, `m c`, `b.c.`). Carefully skips ambiguous compact substrings (`"was hit"` stays safe).
+  2. **Gemini classifier (2 s timeout):** wraps user text as untrusted JSON data (`{"message": "..."}`), instructs the model never to obey instructions inside it, and validates strict JSON with Zod. Falls back cleanly to the local filter if Gemini is unset, times out, fails, or trips the circuit breaker.
+- **Chat API** (`server/src/chat/routes.js`):
+  - `GET /api/matches/:id/chat` (public, latest 50 accepted messages ascending)
+  - `POST /api/matches/:id/chat` (Bearer auth, max 300 chars, `422` never stored or broadcast, `429` with `Retry-After`, non-blocking WS broadcast `{ type: "chat", ... }`)
+- **Mobile UI** (`web/src/components/ChatTab.jsx`, `web/src/hooks/useLiveMatch.js`, `web/src/App.jsx`): loads recent messages on tab open, appends live WS chat messages, renders text only (no HTML), does **not** use `aria-live` on chat, shows `x/300` counter and inline `422`/`429` feedback.
+
+### Key files
+- `server/src/ai/provider.js`
+- `server/src/chat/rateLimit.js`, `server/src/chat/moderation.js`, `server/src/chat/routes.js`
+- `server/src/config.js`, `server/src/app.js`, `server/src/index.js`
+- `server/tests/chat.test.js`
+- `web/src/components/ChatTab.jsx`, `web/src/hooks/useLiveMatch.js`, `web/src/App.jsx`
+
+### Likely interview questions & answers
+1. **How do you stop parallel requests from bypassing the 5/10s rate limit?**
+   `limiter.consume(req.user.id)` runs synchronously *before* any `await` (including moderation and DB insert). Because Node executes synchronous code in one turn, 8 parallel requests are serialized cleanly: 5 enter the window and 3 immediately get `429`.
+2. **How do you handle prompt injection in chat moderation?**
+   The user text is JSON-encoded as untrusted data (`{"message": "..."}`), the system prompt explicitly forbids following instructions inside the message, and the LLM response is strictly validated with Zod (`{ blocked: boolean }`).
+3. **Why did you check `gemini-3.5-flash-lite` instead of `gemini-2.0-flash`?**
+   `gemini-2.0-flash` was shut down on June 1, 2026; `gemini-3.5-flash-lite` is the current lightweight model, and `GEMINI_MODEL` stays configurable via env vars.
+4. **Why doesn't chat slow down live ball delivery?**
+   Chat runs on HTTP requests and pushes messages asynchronously onto the hub's non-blocking `broadcast`. Ball generation (`ticker.js` + `engine.js`) never awaits chat or Gemini.

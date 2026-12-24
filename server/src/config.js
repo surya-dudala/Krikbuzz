@@ -23,7 +23,7 @@ const configSchema = z.object({
   ADMIN_PASSWORD: z.string().min(8, "ADMIN_PASSWORD must be at least 8 characters"),
   ADMIN_NAME: z.string().min(1).max(100).default("Match Admin"),
   GEMINI_API_KEY: z.string().optional().default(""),
-  GEMINI_MODEL: z.string().default("gemini-2.0-flash")
+  GEMINI_MODEL: z.string().default("gemini-3.5-flash-lite")
 });
 
 export function loadConfig(env = process.env) {
