@@ -148,6 +148,14 @@ export function useLiveMatch(matchId = "demo") {
           });
           return;
         }
+        if (msg.type === "commentary" && typeof msg.seq === "number" && typeof msg.text === "string") {
+          setBalls((prev) =>
+            prev.map((b) =>
+              b.seq === msg.seq ? { ...b, commentary: msg.text, commentarySource: "ai" } : b
+            )
+          );
+          return;
+        }
         if (msg.type !== "ball" || typeof msg.seq !== "number") return;
 
         // Detect gaps (e.g. dropped frame) and fill via REST before advancing.

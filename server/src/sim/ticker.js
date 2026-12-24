@@ -12,7 +12,9 @@ export function startTicker({
   intervalMs = DEFAULT_TICK_MS,
   pruneIntervalMs = PRUNE_EVERY_MS,
   onBall,
-  onLeaderboard
+  onLeaderboard,
+  getCommentary,
+  onAfterCommit
 }) {
   let stopped = false;
   let timer = null;
@@ -23,7 +25,12 @@ export function startTicker({
 
     const start = Date.now();
     try {
-      await advanceMatch(pool, matchId, 1, { onBall, onLeaderboard });
+      await advanceMatch(pool, matchId, 1, {
+        onBall,
+        onLeaderboard,
+        getCommentary,
+        onAfterCommit
+      });
 
       if (Date.now() - lastPruneAt >= pruneIntervalMs) {
         const deleted = await pruneOldBalls(pool, matchId, BALL_RETENTION_HOURS);

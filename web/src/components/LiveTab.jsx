@@ -154,6 +154,11 @@ export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
                         {ball.bowler} to {ball.batsman}
                       </span>
                       {getTag(ball)}
+                      {ball.commentarySource === "ai" && (
+                        <span className="rounded border border-emerald-500/40 bg-emerald-500/10 px-1 py-0.5 text-[9px] font-semibold uppercase text-emerald-300">
+                          AI
+                        </span>
+                      )}
                       <span className="ml-auto text-[10px] tabular-nums text-slate-500">
                         #{ball.seq}
                       </span>

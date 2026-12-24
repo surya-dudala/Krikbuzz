@@ -25,7 +25,12 @@ function runExclusive(matchId, task) {
 // Advance the match by `count` scripted deliveries inside one DB transaction.
 // `seq` is generated in our code (current_seq + 1) under SELECT ... FOR UPDATE
 // so it stays strictly increasing and gap-free even when DB AUTO_INCREMENT has gaps.
-export async function advanceMatch(pool, matchId, count = 1, { onBall, onLeaderboard } = {}) {
+export async function advanceMatch(
+  pool,
+  matchId,
+  count = 1,
+  { onBall, onLeaderboard, getCommentary, onAfterCommit } = {}
+) {
   return runExclusive(matchId, async () => {
     const result = await withTransaction(pool, async (conn) => {
       const [rows] = await conn.execute(
@@ -69,6 +74,9 @@ export async function advanceMatch(pool, matchId, count = 1, { onBall, onLeaderb
         }
 
         const scripted = innDeliveries[deliveryIndex];
+        const cachedAi = getCommentary ? getCommentary(scriptIndex, innings, deliveryIndex) : null;
+        const commentary = cachedAi || scripted.commentary;
+        const commentarySource = cachedAi ? "ai" : scripted.commentarySource;
         currentSeq += 1;
 
         const now = new Date();
@@ -101,8 +109,8 @@ export async function advanceMatch(pool, matchId, count = 1, { onBall, onLeaderb
             scripted.isWicket ? 1 : 0,
             scripted.wicketType,
             scripted.dismissedBatsman,
-            scripted.commentary,
-            scripted.commentarySource,
+            commentary,
+            commentarySource,
             now
           ]
         );
@@ -129,8 +137,8 @@ export async function advanceMatch(pool, matchId, count = 1, { onBall, onLeaderb
           isWicket: scripted.isWicket,
           wicketType: scripted.wicketType,
           dismissedBatsman: scripted.dismissedBatsman,
-          commentary: scripted.commentary,
-          commentarySource: scripted.commentarySource,
+          commentary,
+          commentarySource,
           createdAt: now.toISOString()
         });
 
@@ -180,6 +188,10 @@ export async function advanceMatch(pool, matchId, count = 1, { onBall, onLeaderb
 
     // Idempotently score any overs/innings completed by these deliveries.
     await scoreCompletedOvers(pool, matchId, { onLeaderboard });
+
+    if (onAfterCommit) {
+      onAfterCommit(result.match);
+    }
 
     return result;
   });

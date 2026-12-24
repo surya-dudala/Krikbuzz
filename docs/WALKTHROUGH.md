@@ -242,3 +242,37 @@ This file is updated after every phase to prepare for the 20-minute code walkthr
    `gemini-2.0-flash` was shut down on June 1, 2026; `gemini-3.5-flash-lite` is the current lightweight model, and `GEMINI_MODEL` stays configurable via env vars.
 4. **Why doesn't chat slow down live ball delivery?**
    Chat runs on HTTP requests and pushes messages asynchronously onto the hub's non-blocking `broadcast`. Ball generation (`ticker.js` + `engine.js`) never awaits chat or Gemini.
+
+---
+
+## Phase 7: Groq Fallback, Batch AI Commentary (M6a) & Ask the Match (M6b)
+
+### What was built
+- **Groq fallback `LlmProvider`** (`server/src/ai/provider.js`):
+  - Added `createGroqProvider` (`GROQ_API_KEY`, `GROQ_MODEL` default `openai/gpt-oss-20b`, using Groq's OpenAI-compatible chat completions endpoint with `response_format: { type: "json_object" }`).
+  - Added `createFallbackProvider([geminiProvider, groqProvider])` sharing a single total timeout budget (so Gemini → Groq fallback in moderation completes within the same **2 s** limit).
+- **Batch AI Commentary (M6a)** (`server/src/ai/commentary.js`):
+  - Generates **~25 upcoming scripted balls per LLM call** in the background (never delays broadcast).
+  - Caches valid lines in `commentary_cache` keyed by `(script_index, innings, delivery_index)` so all future loops reuse them at **0 LLM calls**.
+  - `validateCommentaryLine` enforces max 160 chars and rejects any number not present in that ball's data.
+  - Falls back instantly to deterministic template commentary; if an AI line arrives later for an already-bowled ball, upgrades `balls.commentary_source = 'ai'` and pushes `{ type: "commentary", seq, text }` over WebSocket.
+  - Exponential backoff (30 s → 10 min) on HTTP `429`.
+- **Ask the Match (M6b)** (`server/src/ai/askCompute.js`, `server/src/ai/ask.js`):
+  - `POST /api/matches/:id/ask` (Bearer auth, rate limited **10/min per user**).
+  - LLM only classifies into 11 fixed intents (`score`, `top_scorer`, `player_runs`, `top_wicket_taker`, `bowler_figures`, `run_rate`, `required_rate`, `target`, `last_over`, `fours_sixes`, `recent_wickets`) or `unsupported`.
+  - Code computes every number via `computeScorecard(balls)` and words the answer from a deterministic template.
+  - Keyword router fallback handles questions and out-of-scope refusals even when both Gemini and Groq are down.
+- **Mobile UI** (`web/src/components/AskTab.jsx`, `web/src/hooks/useLiveMatch.js`, `web/src/components/LiveTab.jsx`, `web/src/App.jsx`):
+  - Handles live `{ type: "commentary", seq, text }` upgrades (subtle `AI` badge in the Live feed).
+  - Ask tab with suggestion chips, labelled input, Q&A history, intent/router label, and loading/error/rate-limit/offline states.
+
+### Estimated LLM calls per day
+- **Commentary (M6a):** 6 scripts × ~250 balls = ~1,500 deliveries total. At 25 balls/batch, **~60 calls total** cache all 6 scripts forever → **~0 commentary calls/day** on subsequent loops!
+- **Moderation (M5):** Only called when a fan sends a chat message that passes the local filter. At 50 active fans averaging 20 msgs/day each, ~1,000/day max (many caught locally first).
+- **Ask (M6b):** Only called when a signed-in user asks a question (capped 10/min/user); keyword router serves everything when providers are down or rate limited.
+
+### Key files
+- `server/src/ai/provider.js`, `server/src/ai/commentary.js`, `server/src/ai/askCompute.js`, `server/src/ai/ask.js`
+- `server/src/config.js`, `server/src/app.js`, `server/src/index.js`, `server/src/sim/engine.js`, `server/src/sim/ticker.js`
+- `server/tests/ai.test.js`
+- `web/src/components/AskTab.jsx`, `web/src/components/LiveTab.jsx`, `web/src/hooks/useLiveMatch.js`, `web/src/App.jsx`

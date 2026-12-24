@@ -1,9 +1,9 @@
 import { useState } from "react";
+import AskTab from "./components/AskTab.jsx";
 import AuthModal from "./components/AuthModal.jsx";
 import ChatTab from "./components/ChatTab.jsx";
 import LeaderboardTab from "./components/LeaderboardTab.jsx";
 import LiveTab from "./components/LiveTab.jsx";
-import PlaceholderTab from "./components/PlaceholderTab.jsx";
 import PredictTab from "./components/PredictTab.jsx";
 import ScorecardTab from "./components/ScorecardTab.jsx";
 import ScoreHeader from "./components/ScoreHeader.jsx";
@@ -128,10 +128,12 @@ export default function App() {
         )}
 
         {activeTab === "ask" && (
-          <PlaceholderTab
-            phase="Coming in Phase 7"
-            title="Ask the Match"
-            description="Ask questions about live scores, top scorers, wickets, and run rates."
+          <AskTab
+            matchId="demo"
+            token={token}
+            user={user}
+            isOnline={isOnline}
+            onOpenAuth={() => setAuthOpen(true)}
           />
         )}
 

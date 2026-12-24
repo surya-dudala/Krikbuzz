@@ -1,6 +1,7 @@
 import express from "express";
 import fs from "node:fs";
 import path from "node:path";
+import { createAskRouter } from "./ai/ask.js";
 import { createAuthRouter } from "./auth/routes.js";
 import { createChatRouter } from "./chat/routes.js";
 import { errorHandler, notFoundHandler } from "./errors.js";
@@ -28,6 +29,7 @@ export function createApp({ pool, config, staticDir, onBall, onLeaderboard, onCh
   app.use("/api/matches", createMatchesRouter(pool, config, { onBall, onLeaderboard }));
   app.use("/api/matches", createPredictionsRouter(pool, config));
   app.use("/api/matches", createChatRouter(pool, config, { llmProvider, onChat }));
+  app.use("/api/matches", createAskRouter(pool, config, { llmProvider }));
 
   // Unknown API routes return JSON 404 instead of the SPA HTML shell.
   app.use("/api", notFoundHandler);
