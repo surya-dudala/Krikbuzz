@@ -2,6 +2,122 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html,
+  body {
+    overflow-x: hidden;
+    background-color: #050a14;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.14), transparent 70%),
+      radial-gradient(ellipse 60% 35% at 90% 10%, rgba(14, 165, 233, 0.08), transparent 65%);
+    background-attachment: fixed;
+  }
+}
+
+/* Short broadcast event highlights */
+@keyframes kb-flash-four {
+  0% {
+    transform: translateY(-6px) scale(0.98);
+    opacity: 0;
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55);
+  }
+  30% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    box-shadow: 0 0 24px 2px rgba(56, 189, 248, 0.35);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
+  }
+}
+
+@keyframes kb-flash-six {
+  0% {
+    transform: translateY(-8px) scale(0.96);
+    opacity: 0;
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.65);
+  }
+  35% {
+    transform: translateY(0) scale(1.01);
+    opacity: 1;
+    box-shadow: 0 0 28px 4px rgba(251, 191, 36, 0.4);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0);
+  }
+}
+
+@keyframes kb-flash-wicket {
+  0% {
+    transform: scale(0.98);
+    opacity: 0;
+    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7);
+  }
+  20% {
+    transform: translateX(-3px);
+    opacity: 1;
+  }
+  35% {
+    transform: translateX(3px);
+    box-shadow: 0 0 28px 4px rgba(244, 63, 94, 0.45);
+  }
+  50% {
+    transform: translateX(-2px);
+  }
+  65% {
+    transform: translateX(2px);
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0);
+  }
+}
+
+@keyframes kb-ball-pop {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.4;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.kb-anim-four {
+  animation: kb-flash-four 650ms ease-out both;
+}
+
+.kb-anim-six {
+  animation: kb-flash-six 750ms ease-out both;
+}
+
+.kb-anim-wicket {
+  animation: kb-flash-wicket 700ms ease-out both;
+}
+
+.kb-ball-pop {
+  animation: kb-ball-pop 320ms ease-out both;
+}
+
+/* Subtle horizontal scrollbar for mobile tab bar */
+.kb-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.kb-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

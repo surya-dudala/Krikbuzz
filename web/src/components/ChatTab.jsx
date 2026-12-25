@@ -74,20 +74,20 @@ export default function ChatTab({ matchId = "demo", token, user, liveMessages, i
   }
 
   return (
-    <div className="flex flex-col rounded-xl border border-slate-800 bg-slate-900/90 overflow-hidden">
-      <div className="flex items-center justify-between border-b border-slate-800 px-3 py-2.5">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+    <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/85 shadow-lg shadow-black/25">
+      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/50 px-3.5 py-2.5">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-200">
           Live Fan Chat
         </h2>
-        <span className="text-[11px] text-slate-500">5 msgs / 10s · Moderated</span>
+        <span className="text-[11px] text-slate-400">5 msgs / 10s · Moderated</span>
       </div>
 
       {/* Intentionally NOT aria-live so incoming chat never interrupts score announcements. */}
       <div className="h-80 overflow-y-auto px-3 py-3 space-y-2.5 sm:h-96">
         {loading ? (
           <div className="space-y-2" aria-busy="true">
-            <div className="h-10 animate-pulse rounded-lg bg-slate-800/70" />
-            <div className="h-10 animate-pulse rounded-lg bg-slate-800/70" />
+            <div className="h-10 animate-pulse rounded-xl bg-slate-800/70" />
+            <div className="h-10 animate-pulse rounded-xl bg-slate-800/70" />
           </div>
         ) : loadError ? (
           <div className="p-4 text-center">
@@ -105,19 +105,41 @@ export default function ChatTab({ matchId = "demo", token, user, liveMessages, i
             No messages yet. Start the conversation!
           </p>
         ) : (
-          messages.map((m) => (
-            <div
-              key={m.id}
-              className="rounded-lg border border-slate-800/80 bg-slate-950/60 px-3 py-2"
-            >
-              <div className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="font-semibold text-emerald-300">{m.userName}</span>
-                <span className="tabular-nums text-slate-500">{formatTime(m.createdAt)}</span>
+          messages.map((m) => {
+            const isMine = user && m.userId === user.id;
+            const initial = (m.userName || "F").slice(0, 1).toUpperCase();
+            return (
+              <div
+                key={m.id}
+                className={`flex items-end gap-2 ${isMine ? "justify-end" : "justify-start"}`}
+              >
+                {!isMine && (
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-800 text-[10px] font-bold text-emerald-300 border border-slate-700"
+                  >
+                    {initial}
+                  </span>
+                )}
+                <div
+                  className={`max-w-[82%] rounded-2xl border px-3 py-2 ${
+                    isMine
+                      ? "rounded-br-sm border-emerald-500/40 bg-emerald-500/15"
+                      : "rounded-bl-sm border-slate-800 bg-slate-950/75"
+                  }`}
+                >
+                  <div className="flex items-center gap-2 text-[10px]">
+                    <span className={`font-bold ${isMine ? "text-emerald-300" : "text-slate-300"}`}>
+                      {isMine ? "You" : m.userName}
+                    </span>
+                    <span className="tabular-nums text-slate-500">{formatTime(m.createdAt)}</span>
+                  </div>
+                  {/* Rendered strictly as text — never HTML */}
+                  <p className="mt-0.5 break-words text-sm leading-snug text-slate-100">{m.text}</p>
+                </div>
               </div>
-              {/* Rendered strictly as text — never HTML */}
-              <p className="mt-0.5 break-words text-sm text-slate-100">{m.text}</p>
-            </div>
-          ))
+            );
+          })
         )}
         <div ref={bottomRef} />
       </div>
@@ -129,7 +151,7 @@ export default function ChatTab({ matchId = "demo", token, user, liveMessages, i
             <button
               type="button"
               onClick={onOpenAuth}
-              className="rounded-lg bg-emerald-500 px-3 py-1.5 font-bold text-slate-950 hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              className="rounded-lg bg-emerald-500 px-3.5 py-1.5 font-bold text-slate-950 hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
             >
               Sign in
             </button>
@@ -148,12 +170,12 @@ export default function ChatTab({ matchId = "demo", token, user, liveMessages, i
                 disabled={sending || !isOnline}
                 onChange={(e) => setText(e.target.value)}
                 placeholder={isOnline ? "Say something about the match..." : "Offline"}
-                className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 disabled:opacity-60"
+                className="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 disabled:opacity-60"
               />
               <button
                 type="submit"
                 disabled={sending || !isOnline || !text.trim()}
-                className="shrink-0 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className="shrink-0 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
               >
                 {sending ? "..." : "Send"}
               </button>

@@ -52,15 +52,15 @@ export default function AskTab({ matchId = "demo", token, user, isOnline, onOpen
 
   if (!user || !token) {
     return (
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-6 text-center">
-        <h2 className="text-base font-bold text-white">Ask the Match</h2>
+      <div className="rounded-2xl border border-slate-800/90 bg-slate-900/80 p-7 text-center shadow-lg shadow-black/25">
+        <h2 className="text-base font-extrabold text-white">Ask the Match</h2>
         <p className="mt-1.5 text-xs text-slate-400">
-          Sign in to ask factual questions about the live score, batters, bowlers, overs, and wickets. Every number is computed straight from stored ball data.
+          Ask factual questions about live scores, batters, bowlers, overs, and wickets. Every number is computed straight from stored ball data.
         </p>
         <button
           type="button"
           onClick={onOpenAuth}
-          className="mt-4 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+          className="mt-4 rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
         >
           Sign in to ask
         </button>
@@ -70,10 +70,10 @@ export default function AskTab({ matchId = "demo", token, user, isOnline, onOpen
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-slate-800 bg-slate-900/90 p-4">
+      <section className="rounded-2xl border border-slate-800/90 bg-slate-900/85 p-4 shadow-lg shadow-black/25">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-white">Ask the Match</h2>
-          <span className="text-[11px] text-slate-500">10 questions / min · Code-computed stats</span>
+          <h2 className="text-sm font-extrabold text-white">Ask the Match</h2>
+          <span className="text-[11px] text-slate-400">10 questions / min · Code-computed stats</span>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-3 space-y-2">
@@ -89,12 +89,12 @@ export default function AskTab({ matchId = "demo", token, user, isOnline, onOpen
               disabled={asking || !isOnline}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder={isOnline ? "e.g. Who is the top scorer?" : "Offline"}
-              className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 disabled:opacity-60"
+              className="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 disabled:opacity-60"
             />
             <button
               type="submit"
               disabled={asking || !isOnline || !question.trim()}
-              className="shrink-0 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              className="shrink-0 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
             >
               {asking ? "..." : "Ask"}
             </button>
@@ -113,7 +113,7 @@ export default function AskTab({ matchId = "demo", token, user, isOnline, onOpen
               type="button"
               disabled={asking || !isOnline}
               onClick={() => askQuestion(s)}
-              className="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:border-emerald-400 hover:text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1.5 text-[11px] font-semibold text-slate-300 hover:border-emerald-400 hover:text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               {s}
             </button>
@@ -121,21 +121,23 @@ export default function AskTab({ matchId = "demo", token, user, isOnline, onOpen
         </div>
       </section>
 
-      <section aria-label="Answers" className="space-y-2">
+      <section aria-label="Answers" className="space-y-2.5">
         {history.length === 0 ? (
-          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6 text-center text-xs text-slate-400">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-7 text-center text-xs text-slate-400">
             Tap a suggestion or ask a question above.
           </div>
         ) : (
           history.map((item) => (
             <article
               key={item.id}
-              className="rounded-xl border border-slate-800 bg-slate-900/90 p-3.5"
+              className="rounded-2xl border border-slate-800/90 bg-slate-900/85 p-4 shadow-md shadow-black/20"
             >
-              <p className="text-xs font-semibold text-emerald-300">Q: {item.question}</p>
+              <p className="text-xs font-bold text-emerald-300">Q: {item.question}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-100">{item.answer}</p>
-              <p className="mt-2 text-[10px] uppercase tracking-wider text-slate-500">
-                Intent: {item.intent} · Router: {item.source}
+              <p className="mt-2.5 inline-flex items-center gap-2 rounded-full bg-slate-950/70 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <span>{item.intent}</span>
+                <span aria-hidden="true">·</span>
+                <span>{item.source}</span>
               </p>
             </article>
           ))
