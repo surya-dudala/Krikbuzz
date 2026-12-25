@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import TeamBadge from "./TeamBadge.jsx";
 
 export default function ScorecardTab({ scorecard, loading, error, onRetry }) {
   const [selectedInn, setSelectedInn] = useState(1);
+  const [expandedBatter, setExpandedBatter] = useState(null);
 
   useEffect(() => {
     if (scorecard?.currentInnings) {
@@ -13,20 +14,20 @@ export default function ScorecardTab({ scorecard, loading, error, onRetry }) {
   if (loading) {
     return (
       <div className="space-y-3" aria-busy="true">
-        <div className="h-14 animate-pulse rounded-2xl bg-slate-900" />
-        <div className="h-52 animate-pulse rounded-2xl bg-slate-900" />
+        <div className="h-12 animate-pulse rounded-lg bg-neutral-900" />
+        <div className="h-48 animate-pulse rounded-lg bg-neutral-900" />
       </div>
     );
   }
 
   if (error && !scorecard) {
     return (
-      <div className="rounded-2xl border border-rose-500/40 bg-rose-950/30 p-5 text-center">
-        <p className="text-sm font-semibold text-rose-200">{error}</p>
+      <div className="rounded-lg border border-red-500/40 bg-red-950/20 p-5 text-center">
+        <p className="text-sm text-red-200">{error}</p>
         <button
           type="button"
           onClick={onRetry}
-          className="mt-3 rounded-lg bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+          className="mt-3 rounded bg-emerald-500 px-4 py-1.5 text-xs font-semibold text-neutral-950 hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
         >
           Retry
         </button>
@@ -38,7 +39,7 @@ export default function ScorecardTab({ scorecard, loading, error, onRetry }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-2.5" role="tablist" aria-label="Innings selector">
+      <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Innings selector">
         {[1, 2].map((num) => {
           const data = scorecard?.innings?.[num];
           const active = selectedInn === num;
@@ -48,19 +49,22 @@ export default function ScorecardTab({ scorecard, loading, error, onRetry }) {
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setSelectedInn(num)}
-              className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+              onClick={() => {
+                setSelectedInn(num);
+                setExpandedBatter(null);
+              }}
+              className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                 active
-                  ? "border-emerald-400/70 bg-emerald-500/10 text-white shadow-md shadow-black/20"
-                  : "border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                  ? "border-emerald-500/60 bg-emerald-500/10 text-white"
+                  : "border-neutral-800 bg-[#11141a] text-neutral-400 hover:border-neutral-600 hover:text-neutral-200"
               }`}
             >
-              <TeamBadge team={data?.battingTeam || `Innings ${num}`} size="sm" />
+              <TeamBadge team={data?.battingTeam || `Innings ${num}`} active={active} size="sm" />
               <div className="min-w-0">
-                <div className="truncate text-xs font-bold">
+                <div className="truncate text-xs font-semibold">
                   {data?.battingTeam || `Innings ${num}`}
                 </div>
-                <div className="mt-0.5 tabular-nums text-[11px] opacity-90">
+                <div className="mt-0.5 text-[11px] tabular-nums text-neutral-400">
                   {data && (data.legalBalls > 0 || data.runs > 0)
                     ? `${data.runs}/${data.wickets} (${data.overs})`
                     : "Yet to bat"}
@@ -72,105 +76,153 @@ export default function ScorecardTab({ scorecard, loading, error, onRetry }) {
       </div>
 
       {!inn || (inn.batters.length === 0 && inn.bowlers.length === 0) ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-8 text-center text-sm text-slate-400">
+        <div className="rounded-lg border border-neutral-800 bg-[#11141a] p-6 text-center text-sm text-neutral-400">
           Innings {selectedInn} has not started yet.
         </div>
       ) : (
         <>
-          {/* Batting card */}
-          <section className="overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/85 shadow-lg shadow-black/25">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/50 px-3.5 py-2.5">
-              <div className="flex items-center gap-2 min-w-0">
-                <TeamBadge team={inn.battingTeam} size="sm" />
-                <h2 className="truncate text-xs font-bold uppercase tracking-wider text-slate-200">
+          {/* Batting card with expandable rows */}
+          <section className="overflow-hidden rounded-lg border border-neutral-800 bg-[#11141a]">
+            <div className="flex items-center justify-between gap-2 border-b border-neutral-800 px-3.5 py-2.5">
+              <div className="flex min-w-0 items-center gap-2">
+                <h2 className="truncate text-xs font-semibold uppercase tracking-wider text-neutral-300">
                   {inn.battingTeam} Batting
                 </h2>
               </div>
-              <span className="shrink-0 text-xs font-extrabold tabular-nums text-white">
+              <span className="shrink-0 text-xs font-semibold tabular-nums text-white">
                 {inn.runs}/{inn.wickets} ({inn.overs})
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950/60 text-[10px] uppercase tracking-wider text-slate-400">
+                <thead className="border-b border-neutral-800 bg-[#0d1016] text-[10px] uppercase tracking-wider text-neutral-500">
                   <tr>
-                    <th className="px-3.5 py-2 font-semibold">Batter</th>
-                    <th className="px-2 py-2 text-right font-semibold">R</th>
-                    <th className="px-2 py-2 text-right font-semibold">B</th>
-                    <th className="px-2 py-2 text-right font-semibold">4s</th>
-                    <th className="px-2 py-2 text-right font-semibold">6s</th>
-                    <th className="px-3.5 py-2 text-right font-semibold">SR</th>
+                    <th className="px-3.5 py-2 font-medium">Batter</th>
+                    <th className="px-2 py-2 text-right font-medium">R</th>
+                    <th className="px-2 py-2 text-right font-medium">B</th>
+                    <th className="px-3.5 py-2 text-right font-medium">SR</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-neutral-800/80">
                   {inn.batters.map((b) => {
-                    const atCrease = !b.isOut && (b.name === inn.currentStriker || b.name === inn.currentNonStriker);
+                    const isOpen = expandedBatter === b.name;
+                    const atCrease =
+                      !b.isOut &&
+                      (b.name === inn.currentStriker || b.name === inn.currentNonStriker);
                     return (
-                      <tr key={b.name} className={atCrease ? "bg-emerald-500/5" : ""}>
-                        <td className="px-3.5 py-2.5">
-                          <div className="font-semibold text-white">
-                            {b.name}
-                            {b.name === inn.currentStriker && !b.isOut && (
-                              <span className="ml-1 text-emerald-400">*</span>
-                            )}
-                          </div>
-                          <div className="text-[11px] text-slate-400">{b.dismissal}</div>
-                        </td>
-                        <td className="px-2 py-2.5 text-right font-extrabold tabular-nums text-white">{b.runs}</td>
-                        <td className="px-2 py-2.5 text-right tabular-nums text-slate-300">{b.balls}</td>
-                        <td className="px-2 py-2.5 text-right tabular-nums text-sky-300">{b.fours}</td>
-                        <td className="px-2 py-2.5 text-right tabular-nums text-amber-300">{b.sixes}</td>
-                        <td className="px-3.5 py-2.5 text-right tabular-nums text-slate-300">
-                          {b.strikeRate.toFixed(1)}
-                        </td>
-                      </tr>
+                      <Fragment key={b.name}>
+                        <tr className={atCrease ? "bg-emerald-500/5" : ""}>
+                          <td className="px-3.5 py-2.5">
+                            <button
+                              type="button"
+                              aria-expanded={isOpen}
+                              onClick={() => setExpandedBatter(isOpen ? null : b.name)}
+                              className="flex w-full items-start gap-2 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500"
+                            >
+                              <svg
+                                viewBox="0 0 16 16"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                className={`mt-0.5 h-3.5 w-3.5 shrink-0 text-neutral-500 transition-transform ${
+                                  isOpen ? "rotate-90 text-emerald-400" : ""
+                                }`}
+                                aria-hidden="true"
+                              >
+                                <path d="M6 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+                              </svg>
+                              <span className="min-w-0">
+                                <span className="block font-medium text-white">
+                                  {b.name}
+                                  {b.name === inn.currentStriker && !b.isOut && (
+                                    <span className="ml-1 text-emerald-400">*</span>
+                                  )}
+                                </span>
+                                <span className="block text-[11px] text-neutral-500">
+                                  {b.dismissal}
+                                </span>
+                              </span>
+                            </button>
+                          </td>
+                          <td className="px-2 py-2.5 text-right font-semibold tabular-nums text-white">
+                            {b.runs}
+                          </td>
+                          <td className="px-2 py-2.5 text-right tabular-nums text-neutral-400">
+                            {b.balls}
+                          </td>
+                          <td className="px-3.5 py-2.5 text-right tabular-nums text-neutral-300">
+                            {b.strikeRate.toFixed(1)}
+                          </td>
+                        </tr>
+                        {isOpen && (
+                          <tr className="bg-[#0a0c10]">
+                            <td colSpan={4} className="px-9 py-2.5">
+                              <div className="flex flex-wrap gap-x-5 gap-y-1 text-[11px] tabular-nums text-neutral-300">
+                                <span>
+                                  Fours <strong className="ml-1 text-emerald-400">{b.fours}</strong>
+                                </span>
+                                <span>
+                                  Sixes <strong className="ml-1 text-emerald-400">{b.sixes}</strong>
+                                </span>
+                                <span>
+                                  Strike rate{" "}
+                                  <strong className="ml-1 text-white">{b.strikeRate.toFixed(1)}</strong>
+                                </span>
+                                <span>
+                                  Boundary runs{" "}
+                                  <strong className="ml-1 text-white">{b.fours * 4 + b.sixes * 6}</strong>
+                                </span>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
                     );
                   })}
                 </tbody>
               </table>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-950/50 px-3.5 py-2 text-xs text-slate-300">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-800 bg-[#0d1016] px-3.5 py-2 text-xs text-neutral-400">
               <span>
-                Extras <strong className="text-white tabular-nums">{inn.extras.total}</strong>{" "}
-                <span className="text-slate-400 tabular-nums">
+                Extras <strong className="tabular-nums text-amber-300">{inn.extras.total}</strong>{" "}
+                <span className="tabular-nums text-neutral-500">
                   (wd {inn.extras.wide}, nb {inn.extras.noball}, b {inn.extras.bye}, lb {inn.extras.legbye})
                 </span>
               </span>
               <span className="tabular-nums">
-                RR <strong className="text-emerald-300">{inn.runRate.toFixed(2)}</strong>
+                RR <strong className="text-white">{inn.runRate.toFixed(2)}</strong>
               </span>
             </div>
           </section>
 
           {/* Bowling card */}
-          <section className="overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-900/85 shadow-lg shadow-black/25">
-            <div className="flex items-center gap-2 border-b border-slate-800 bg-slate-950/50 px-3.5 py-2.5">
-              <TeamBadge team={inn.bowlingTeam} size="sm" />
-              <h2 className="truncate text-xs font-bold uppercase tracking-wider text-slate-200">
+          <section className="overflow-hidden rounded-lg border border-neutral-800 bg-[#11141a]">
+            <div className="border-b border-neutral-800 px-3.5 py-2.5">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-300">
                 {inn.bowlingTeam} Bowling
               </h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950/60 text-[10px] uppercase tracking-wider text-slate-400">
+                <thead className="border-b border-neutral-800 bg-[#0d1016] text-[10px] uppercase tracking-wider text-neutral-500">
                   <tr>
-                    <th className="px-3.5 py-2 font-semibold">Bowler</th>
-                    <th className="px-2 py-2 text-right font-semibold">O</th>
-                    <th className="px-2 py-2 text-right font-semibold">R</th>
-                    <th className="px-2 py-2 text-right font-semibold">W</th>
-                    <th className="px-3.5 py-2 text-right font-semibold">ECO</th>
+                    <th className="px-3.5 py-2 font-medium">Bowler</th>
+                    <th className="px-2 py-2 text-right font-medium">O</th>
+                    <th className="px-2 py-2 text-right font-medium">R</th>
+                    <th className="px-2 py-2 text-right font-medium">W</th>
+                    <th className="px-3.5 py-2 text-right font-medium">ECO</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-neutral-800/80">
                   {inn.bowlers.map((bw) => (
                     <tr key={bw.name}>
-                      <td className="px-3.5 py-2.5 font-semibold text-white">{bw.name}</td>
-                      <td className="px-2 py-2.5 text-right tabular-nums text-slate-300">{bw.overs}</td>
-                      <td className="px-2 py-2.5 text-right tabular-nums text-slate-300">{bw.runs}</td>
-                      <td className="px-2 py-2.5 text-right font-extrabold tabular-nums text-rose-300">
+                      <td className="px-3.5 py-2.5 font-medium text-white">{bw.name}</td>
+                      <td className="px-2 py-2.5 text-right tabular-nums text-neutral-400">{bw.overs}</td>
+                      <td className="px-2 py-2.5 text-right tabular-nums text-neutral-300">{bw.runs}</td>
+                      <td className="px-2 py-2.5 text-right font-semibold tabular-nums text-red-400">
                         {bw.wickets}
                       </td>
-                      <td className="px-3.5 py-2.5 text-right tabular-nums text-slate-300">
+                      <td className="px-3.5 py-2.5 text-right tabular-nums text-neutral-300">
                         {bw.economy.toFixed(2)}
                       </td>
                     </tr>
@@ -182,20 +234,20 @@ export default function ScorecardTab({ scorecard, loading, error, onRetry }) {
 
           {/* Fall of wickets */}
           {inn.fallOfWickets.length > 0 && (
-            <section className="rounded-2xl border border-slate-800/90 bg-slate-900/85 p-3.5 shadow-lg shadow-black/25">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+            <section className="rounded-lg border border-neutral-800 bg-[#11141a] p-3.5">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-300">
                 Fall of Wickets
               </h2>
-              <div className="mt-2.5 flex flex-wrap gap-2">
+              <div className="mt-2 flex flex-wrap gap-2">
                 {inn.fallOfWickets.map((fow) => (
                   <span
                     key={fow.wicket}
-                    className="rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-1 text-[11px] tabular-nums text-slate-300"
+                    className="rounded border border-neutral-800 bg-[#0a0c10] px-2.5 py-1 text-[11px] tabular-nums text-neutral-300"
                   >
-                    <strong className="text-rose-300">
+                    <strong className="text-red-400">
                       {fow.runs}-{fow.wicket}
                     </strong>{" "}
-                    {fow.batter} <span className="text-slate-500">({fow.overs})</span>
+                    {fow.batter} <span className="text-neutral-500">({fow.overs})</span>
                   </span>
                 ))}
               </div>
