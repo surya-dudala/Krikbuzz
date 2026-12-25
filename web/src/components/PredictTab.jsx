@@ -18,18 +18,18 @@ function StatusBadge({ prediction }) {
   if (prediction.status === "scored") {
     const cls =
       prediction.points === 10
-        ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-300"
+        ? "border-emerald-500 bg-emerald-700 text-white"
         : prediction.points === 3
-          ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
-          : "border-neutral-700 bg-neutral-900 text-neutral-400";
+          ? "border-amber-400 bg-amber-500 text-neutral-950"
+          : "border-neutral-600 bg-neutral-800 text-neutral-200";
     return (
-      <span className={`rounded border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${cls}`}>
+      <span className={`rounded border px-2 py-0.5 text-[11px] font-bold tabular-nums ${cls}`}>
         +{prediction.points} pts
       </span>
     );
   }
   return (
-    <span className="rounded border border-neutral-700 bg-neutral-900 px-2 py-0.5 text-[11px] font-medium text-neutral-300">
+    <span className="rounded border border-neutral-600 bg-neutral-900 px-2 py-0.5 text-[11px] font-semibold text-neutral-200">
       Pending
     </span>
   );
@@ -95,9 +95,9 @@ export default function PredictTab({
 
   if (!user || !token) {
     return (
-      <div className="rounded-lg border border-neutral-800 bg-[#11141a] p-6 text-center">
-        <h2 className="text-sm font-semibold text-white">Predict Over Runs</h2>
-        <p className="mt-1.5 text-xs text-neutral-400">
+      <div className="rounded-lg border border-neutral-700 bg-[#0e1014] p-6 text-center">
+        <h2 className="text-sm font-bold text-white">Predict Over Runs</h2>
+        <p className="mt-1.5 text-xs text-neutral-200">
           Pick the run bucket before an over starts. Exact hit{" "}
           <strong className="text-emerald-400">10 pts</strong> · Neighbour{" "}
           <strong className="text-white">3 pts</strong> · Miss 0 pts.
@@ -105,7 +105,7 @@ export default function PredictTab({
         <button
           type="button"
           onClick={onOpenAuth}
-          className="mt-4 rounded bg-emerald-500 px-4 py-2 text-xs font-semibold text-neutral-950 hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+          className="mt-4 rounded border border-emerald-500 bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
         >
           Sign in to predict
         </button>
@@ -164,26 +164,26 @@ export default function PredictTab({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-lg border border-neutral-800 bg-[#11141a] p-4">
+      <section className="rounded-lg border border-neutral-700 bg-[#0e1014] p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-white">Predict Over Runs</h2>
-            <p className="mt-0.5 text-xs text-neutral-400">
+            <h2 className="text-sm font-bold text-white">Predict Over Runs</h2>
+            <p className="mt-0.5 text-xs text-neutral-300">
               Cycle {data?.cycle ?? "—"} · Exact 10 · Neighbour 3 · Miss 0
             </p>
           </div>
           {existingPick ? (
-            <span className="rounded border border-emerald-500/50 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+            <span className="rounded border border-emerald-500 bg-emerald-700 px-2.5 py-0.5 text-[11px] font-semibold text-white">
               Locked · {existingPick.bucket}
             </span>
           ) : next ? (
-            <span className="rounded border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-emerald-300">
+            <span className="rounded border border-emerald-500 bg-emerald-700 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-white">
               {ballsUntilLock !== null
                 ? `Locks in ${ballsUntilLock} ball${ballsUntilLock === 1 ? "" : "s"}`
                 : `Open: Inn ${next.innings}, Ov ${next.over}`}
             </span>
           ) : (
-            <span className="rounded border border-neutral-700 bg-neutral-900 px-2.5 py-0.5 text-[11px] font-medium text-neutral-400">
+            <span className="rounded border border-neutral-600 bg-neutral-900 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-200">
               Locked until next cycle
             </span>
           )}
@@ -239,18 +239,18 @@ export default function PredictTab({
                 type="button"
                 disabled={disabled}
                 onClick={() => submitPick(b.id)}
-                className={`rounded-lg border px-2 py-3.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed ${
+                className={`rounded-lg border px-2 py-3.5 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:cursor-not-allowed ${
                   isPicked
-                    ? "border-emerald-500 bg-emerald-500/15 text-white"
+                    ? "border-emerald-500 bg-emerald-700 text-white"
                     : disabled
-                      ? "border-neutral-800 bg-[#0a0c10] text-neutral-600"
-                      : "border-neutral-700 bg-[#0a0c10] text-white hover:border-emerald-500 hover:bg-emerald-500/10"
+                      ? "border-neutral-700 bg-neutral-900 text-neutral-300"
+                      : "border-neutral-600 bg-[#050506] text-white hover:border-emerald-500 hover:bg-[#0c1411]"
                 }`}
               >
                 <div className="text-lg font-bold leading-none tabular-nums">
                   {b.label}
                 </div>
-                <div className="mt-1 text-[10px] uppercase tracking-wider text-neutral-400">
+                <div className="mt-1 text-[10px] font-medium uppercase tracking-wider text-neutral-200">
                   {isPicked ? "Your pick" : b.hint}
                 </div>
               </button>
@@ -278,28 +278,28 @@ export default function PredictTab({
         )}
       </section>
 
-      <section className="overflow-hidden rounded-lg border border-neutral-800 bg-[#11141a]">
-        <div className="flex items-center justify-between border-b border-neutral-800 px-3.5 py-2.5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-300">
+      <section className="overflow-hidden rounded-lg border border-neutral-700 bg-[#0e1014]">
+        <div className="flex items-center justify-between border-b border-neutral-700 px-3.5 py-2.5">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-white">
             Your Predictions
           </h3>
-          {loading && <span className="text-[11px] text-neutral-500">Syncing...</span>}
+          {loading && <span className="text-[11px] text-neutral-300">Syncing...</span>}
         </div>
         {!data || data.predictions.length === 0 ? (
-          <p className="p-6 text-center text-xs text-neutral-400">
+          <p className="p-6 text-center text-xs text-neutral-200">
             No predictions yet. Select a bucket above to make your first pick.
           </p>
         ) : (
-          <ul className="divide-y divide-neutral-800/80">
+          <ul className="divide-y divide-neutral-800">
             {data.predictions.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
                 <div>
-                  <span className="font-medium text-white">
+                  <span className="font-semibold text-white">
                     Inn {p.innings}, Over {p.over}
                   </span>
-                  <span className="ml-2 text-neutral-500">Cycle {p.cycle}</span>
-                  <div className="mt-0.5 text-[11px] text-neutral-400">
-                    Pick <strong className="text-neutral-200">{p.bucket}</strong>
+                  <span className="ml-2 text-neutral-300">Cycle {p.cycle}</span>
+                  <div className="mt-0.5 text-[11px] text-neutral-300">
+                    Pick <strong className="text-white">{p.bucket}</strong>
                     {p.actualRuns !== null && (
                       <span className="ml-2">
                         · Actual <strong className="tabular-nums text-white">{p.actualRuns}</strong>

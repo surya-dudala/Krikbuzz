@@ -10,12 +10,12 @@ const FILTERS = [
 ];
 
 function getRowAccent(ball) {
-  if (ball.isWicket) return "border-l-2 border-l-red-500 border-neutral-800 bg-red-950/15";
-  if (ball.extraType) return "border-l-2 border-l-amber-500 border-neutral-800 bg-[#11141a]";
+  if (ball.isWicket) return "border-l-4 border-l-red-600 border-neutral-700 bg-[#140d0f]";
+  if (ball.extraType) return "border-l-4 border-l-amber-500 border-neutral-700 bg-[#14110b]";
   if (ball.runsBat === 4 || ball.runsBat === 6) {
-    return "border-l-2 border-l-emerald-500 border-neutral-800 bg-emerald-950/15";
+    return "border-l-4 border-l-emerald-600 border-neutral-700 bg-[#0c1411]";
   }
-  return "border-neutral-800 bg-[#11141a]";
+  return "border-neutral-700 bg-[#0e1014]";
 }
 
 export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
@@ -71,24 +71,24 @@ export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
           aria-label="Current batters and bowler"
           className="grid gap-3 sm:grid-cols-2"
         >
-          <div className="rounded-lg border border-neutral-800 bg-[#11141a] p-3.5">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+          <div className="rounded-lg border border-neutral-700 bg-[#0e1014] p-3.5">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-neutral-300">
               At the crease
             </h2>
             <div className="mt-2 space-y-1.5 text-sm">
               {[striker, nonStriker].filter(Boolean).map((b, idx) => (
                 <div
                   key={b.name}
-                  className="flex items-center justify-between gap-2 rounded px-2 py-1 odd:bg-neutral-900/60"
+                  className="flex items-center justify-between gap-2 rounded bg-[#050506] px-2.5 py-1.5 border border-neutral-800"
                 >
-                  <span className="truncate font-medium text-white">
+                  <span className="truncate font-semibold text-white">
                     {b.name}
                     {idx === 0 && (
                       <span className="ml-1 text-emerald-400" aria-label="on strike">*</span>
                     )}
                   </span>
-                  <span className="shrink-0 text-xs tabular-nums text-neutral-400">
-                    <strong className="text-sm font-semibold text-white">{b.runs}</strong> ({b.balls})
+                  <span className="shrink-0 text-xs tabular-nums text-neutral-300">
+                    <strong className="text-sm font-bold text-white">{b.runs}</strong> ({b.balls})
                     <span className="ml-2">SR {b.strikeRate.toFixed(0)}</span>
                   </span>
                 </div>
@@ -97,21 +97,21 @@ export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
           </div>
 
           {bowler && (
-            <div className="rounded-lg border border-neutral-800 bg-[#11141a] p-3.5">
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+            <div className="rounded-lg border border-neutral-700 bg-[#0e1014] p-3.5">
+              <h2 className="text-[11px] font-bold uppercase tracking-wider text-neutral-300">
                 Current bowler
               </h2>
-              <div className="mt-2 rounded bg-neutral-900/60 px-2.5 py-2">
+              <div className="mt-2 rounded border border-neutral-800 bg-[#050506] px-2.5 py-2">
                 <div className="flex items-center justify-between gap-2 text-sm">
-                  <span className="truncate font-medium text-white">{bowler.name}</span>
-                  <span className="shrink-0 text-xs tabular-nums text-neutral-400">
-                    <strong className="text-sm font-semibold text-white">
+                  <span className="truncate font-semibold text-white">{bowler.name}</span>
+                  <span className="shrink-0 text-xs tabular-nums text-neutral-300">
+                    <strong className="text-sm font-bold text-white">
                       {bowler.wickets}/{bowler.runs}
                     </strong>{" "}
                     ({bowler.overs})
                   </span>
                 </div>
-                <div className="mt-1 flex items-center justify-between text-[11px] tabular-nums text-neutral-500">
+                <div className="mt-1 flex items-center justify-between text-[11px] tabular-nums text-neutral-300">
                   <span>Econ {bowler.economy.toFixed(2)}</span>
                   <span>WD {bowler.wides} · NB {bowler.noballs}</span>
                 </div>
@@ -127,7 +127,7 @@ export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
       {/* Commentary feed with All / Wickets / Boundaries filter */}
       <section aria-label="Ball by ball commentary" className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-300">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-white">
             Commentary
           </h2>
           <div className="flex items-center gap-1" role="group" aria-label="Filter commentary">
@@ -139,10 +139,10 @@ export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setFilter(f.id)}
-                  className={`rounded border px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                  className={`rounded border px-2.5 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                     active
-                      ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-300"
-                      : "border-neutral-800 bg-[#11141a] text-neutral-400 hover:border-neutral-600 hover:text-neutral-200"
+                      ? "border-emerald-500 bg-emerald-700 text-white"
+                      : "border-neutral-600 bg-[#0e1014] text-neutral-200 hover:border-neutral-400 hover:text-white"
                   }`}
                 >
                   {f.label}
@@ -153,7 +153,7 @@ export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
         </div>
 
         {filteredFeed.length === 0 ? (
-          <div className="rounded-lg border border-neutral-800 bg-[#11141a] p-6 text-center text-xs text-neutral-400">
+          <div className="rounded-lg border border-neutral-700 bg-[#0e1014] p-6 text-center text-xs text-neutral-200">
             {filter === "all"
               ? "Waiting for the next delivery..."
               : `No ${filter} in the latest deliveries yet.`}
@@ -167,26 +167,26 @@ export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
               >
                 <div className="flex items-start gap-3">
                   <div className="flex w-10 shrink-0 flex-col items-center gap-1">
-                    <span className="text-[11px] font-medium tabular-nums text-neutral-500">
+                    <span className="text-[11px] font-semibold tabular-nums text-neutral-300">
                       {ball.over - 1}.{ball.ballInOver}
                     </span>
                     <BallBadge ball={ball} size="sm" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-medium text-neutral-300">
+                      <span className="font-semibold text-neutral-200">
                         {ball.bowler} to {ball.batsman}
                       </span>
                       {ball.commentarySource === "ai" && (
-                        <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-emerald-400">
+                        <span className="rounded border border-emerald-500 bg-emerald-700 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
                           AI
                         </span>
                       )}
-                      <span className="ml-auto text-[10px] tabular-nums text-neutral-600">
+                      <span className="ml-auto text-[10px] tabular-nums text-neutral-300">
                         #{ball.seq}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm leading-relaxed text-neutral-100">
+                    <p className="mt-1 text-sm leading-relaxed text-white">
                       {ball.commentary}
                     </p>
                   </div>

@@ -27,8 +27,8 @@ export default function TeamBadge({ team, active = false, size = "md" }) {
       aria-hidden="true"
       className={`inline-flex shrink-0 items-center justify-center rounded-md border font-bold tracking-wider ${sizeClass} ${
         active
-          ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-400"
-          : "border-neutral-700 bg-neutral-900 text-neutral-300"
+          ? "border-emerald-500 bg-emerald-700 text-white"
+          : "border-neutral-600 bg-neutral-900 text-neutral-100"
       }`}
     >
       {code}

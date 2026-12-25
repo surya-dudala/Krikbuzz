@@ -76,9 +76,9 @@ export default function App() {
   const lastBallSeq = balls.length > 0 ? balls[balls.length - 1].seq : 0;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#0a0c10] text-neutral-100">
+    <div className="min-h-screen overflow-x-hidden bg-[#050506] text-white">
       {/* Single sticky container holding ScoreHeader + tab bar together so they never overlap */}
-      <div className="sticky top-0 z-20 border-b border-neutral-800 bg-[#0a0c10]">
+      <div className="sticky top-0 z-20 border-b border-neutral-700 bg-[#050506]">
         <ScoreHeader
           match={match}
           scorecard={scorecard}
@@ -91,7 +91,7 @@ export default function App() {
         {status === "offline" && (
           <div
             role="status"
-            className="border-t border-red-500/40 bg-red-950/50 px-3 py-1.5 text-center text-xs text-red-200"
+            className="border-t border-red-500 bg-red-600 px-3 py-1.5 text-center text-xs font-semibold text-white"
           >
             Offline — showing the last received score until connection returns.
           </div>
@@ -99,7 +99,7 @@ export default function App() {
         {status === "reconnecting" && (
           <div
             role="status"
-            className="border-t border-amber-500/40 bg-amber-950/50 px-3 py-1.5 text-center text-xs text-amber-200"
+            className="border-t border-amber-400 bg-amber-500 px-3 py-1.5 text-center text-xs font-semibold text-neutral-950"
           >
             Reconnecting and catching up missed deliveries...
           </div>
@@ -107,7 +107,7 @@ export default function App() {
 
         <nav
           aria-label="Match sections"
-          className="border-t border-neutral-800/80 bg-[#0a0c10]"
+          className="border-t border-neutral-800 bg-[#050506]"
         >
           <div
             role="tablist"
@@ -122,10 +122,10 @@ export default function App() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2 text-xs font-medium leading-normal tracking-wide transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 ${
+                  className={`inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2 text-xs font-semibold leading-normal tracking-wide transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400 ${
                     active
-                      ? "border-emerald-500 text-white"
-                      : "border-transparent text-neutral-400 hover:text-neutral-200"
+                      ? "border-emerald-500 bg-[#12161d] text-white"
+                      : "border-transparent text-neutral-300 hover:bg-[#0e1014] hover:text-white"
                   }`}
                 >
                   <TabIcon id={tab.id} />

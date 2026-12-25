@@ -74,12 +74,12 @@ export default function ChatTab({ matchId = "demo", token, user, liveMessages, i
   }
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg border border-neutral-800 bg-[#11141a]">
-      <div className="flex items-center justify-between border-b border-neutral-800 px-3.5 py-2.5">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-300">
+    <div className="flex flex-col overflow-hidden rounded-lg border border-neutral-700 bg-[#0e1014]">
+      <div className="flex items-center justify-between border-b border-neutral-700 px-3.5 py-2.5">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-white">
           Fan Chat
         </h2>
-        <span className="text-[11px] text-neutral-500">5 msgs / 10s · Moderated</span>
+        <span className="text-[11px] text-neutral-300">5 msgs / 10s · Moderated</span>
       </div>
 
       {/* Intentionally NOT aria-live so chat never interrupts score announcements. */}
@@ -101,7 +101,7 @@ export default function ChatTab({ matchId = "demo", token, user, liveMessages, i
             </button>
           </div>
         ) : messages.length === 0 ? (
-          <p className="py-12 text-center text-xs text-neutral-500">
+          <p className="py-12 text-center text-xs text-neutral-200">
             No messages yet. Start the conversation.
           </p>
         ) : (
@@ -115,17 +115,17 @@ export default function ChatTab({ matchId = "demo", token, user, liveMessages, i
                 <div
                   className={`max-w-[82%] rounded-lg border px-3 py-2 ${
                     isMine
-                      ? "border-emerald-500/40 bg-emerald-500/10"
-                      : "border-neutral-800 bg-[#0a0c10]"
+                      ? "border-emerald-500 bg-[#0c1a15]"
+                      : "border-neutral-700 bg-[#050506]"
                   }`}
                 >
                   <div className="flex items-center gap-2 text-[10px]">
-                    <span className={`font-semibold ${isMine ? "text-emerald-400" : "text-neutral-300"}`}>
+                    <span className={`font-semibold ${isMine ? "text-emerald-400" : "text-neutral-200"}`}>
                       {isMine ? "You" : m.userName}
                     </span>
-                    <span className="tabular-nums text-neutral-500">{formatTime(m.createdAt)}</span>
+                    <span className="tabular-nums text-neutral-300">{formatTime(m.createdAt)}</span>
                   </div>
-                  <p className="mt-0.5 break-words text-sm leading-snug text-neutral-100">{m.text}</p>
+                  <p className="mt-0.5 break-words text-sm leading-snug text-white">{m.text}</p>
                 </div>
               </div>
             );
@@ -134,14 +134,14 @@ export default function ChatTab({ matchId = "demo", token, user, liveMessages, i
         <div ref={bottomRef} />
       </div>
 
-      <div className="border-t border-neutral-800 bg-[#0d1016] p-3">
+      <div className="border-t border-neutral-700 bg-[#050506] p-3">
         {!user || !token ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-200">
             <span>Sign in to join the live chat.</span>
             <button
               type="button"
               onClick={onOpenAuth}
-              className="rounded bg-emerald-500 px-3 py-1.5 font-semibold text-neutral-950 hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              className="rounded border border-emerald-500 bg-emerald-700 px-3 py-1.5 font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
             >
               Sign in
             </button>
@@ -160,12 +160,12 @@ export default function ChatTab({ matchId = "demo", token, user, liveMessages, i
                 disabled={sending || !isOnline}
                 onChange={(e) => setText(e.target.value)}
                 placeholder={isOnline ? "Write a message..." : "Offline"}
-                className="min-w-0 flex-1 rounded border border-neutral-700 bg-[#0a0c10] px-3 py-2 text-sm text-white placeholder-neutral-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:opacity-60"
+                className="min-w-0 flex-1 rounded border border-neutral-600 bg-[#0e1014] px-3 py-2 text-sm text-white placeholder-neutral-400 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:opacity-60"
               />
               <button
                 type="submit"
                 disabled={sending || !isOnline || !text.trim()}
-                className="shrink-0 rounded bg-emerald-500 px-4 py-2 text-xs font-semibold text-neutral-950 hover:bg-emerald-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className="shrink-0 rounded border border-emerald-500 bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-600 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
               >
                 {sending ? "..." : "Send"}
               </button>
@@ -174,7 +174,7 @@ export default function ChatTab({ matchId = "demo", token, user, liveMessages, i
               <span className="text-red-300" role={sendError ? "alert" : undefined}>
                 {sendError}
               </span>
-              <span className="ml-auto tabular-nums text-neutral-500">
+              <span className="ml-auto tabular-nums text-neutral-300">
                 {text.length}/{MAX_LEN}
               </span>
             </div>

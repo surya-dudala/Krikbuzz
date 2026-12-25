@@ -40,14 +40,14 @@ export default function RunsPerOverChart({ balls }) {
   return (
     <section
       aria-label="Runs per over chart"
-      className="rounded-lg border border-neutral-800 bg-[#11141a] p-3.5"
+      className="rounded-lg border border-neutral-700 bg-[#0e1014] p-3.5"
     >
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-300">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-white">
           Runs Per Over
         </h2>
         {active && (
-          <span className="text-[11px] tabular-nums text-neutral-400">
+          <span className="text-[11px] tabular-nums text-neutral-300">
             Ov {active.over}:{" "}
             <strong className="text-white">{active.runs} runs</strong>
             {active.wickets > 0 && (
@@ -115,7 +115,7 @@ export default function RunsPerOverChart({ balls }) {
                   width={barW}
                   height={barH}
                   rx="2"
-                  fill={isSelected ? "#10b981" : entry.runs >= 11 ? "#059669" : "#3f3f46"}
+                  fill={isSelected ? "#059669" : entry.runs >= 11 ? "#047857" : "#52525b"}
                 />
 
                 {/* Wicket marker dot(s) */}
@@ -126,7 +126,7 @@ export default function RunsPerOverChart({ balls }) {
                       cx={xCenter}
                       cy={Math.max(5, yTop - 6 - wIdx * 6)}
                       r="3"
-                      fill="#ef4444"
+                      fill="#dc2626"
                     />
                   ))}
 
@@ -135,7 +135,7 @@ export default function RunsPerOverChart({ balls }) {
                   y={chartHeight - 6}
                   textAnchor="middle"
                   fontSize="10"
-                  fill={isSelected ? "#ffffff" : "#a1a1aa"}
+                  fill={isSelected ? "#ffffff" : "#d4d4d8"}
                   className="tabular-nums"
                 >
                   {entry.over}
@@ -146,10 +146,10 @@ export default function RunsPerOverChart({ balls }) {
         </svg>
       </div>
 
-      <div className="mt-1.5 flex items-center justify-between text-[10px] text-neutral-500">
+      <div className="mt-1.5 flex items-center justify-between text-[10px] text-neutral-300">
         <span>Tap or hover an over bar</span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-2 w-2 rounded-full bg-red-500" aria-hidden="true" />
+          <span className="inline-block h-2 w-2 rounded-full bg-red-600" aria-hidden="true" />
           Wicket
         </span>
       </div>
