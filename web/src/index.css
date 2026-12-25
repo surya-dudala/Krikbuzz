@@ -6,85 +6,86 @@
   html,
   body {
     overflow-x: hidden;
-    background-color: #050a14;
+    background-color: #080d22;
     background-image:
-      radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.14), transparent 70%),
-      radial-gradient(ellipse 60% 35% at 90% 10%, rgba(14, 165, 233, 0.08), transparent 65%);
+      radial-gradient(ellipse 80% 50% at 15% -5%, rgba(124, 58, 237, 0.24), transparent 65%),
+      radial-gradient(ellipse 75% 50% at 85% 0%, rgba(37, 99, 235, 0.26), transparent 65%),
+      radial-gradient(ellipse 65% 45% at 50% 105%, rgba(88, 28, 135, 0.18), transparent 65%);
     background-attachment: fixed;
   }
 }
 
-/* Short broadcast event highlights */
-@keyframes kb-flash-four {
+/* Short broadcast burst animations: Four (green), Six (purple), Wicket (red) */
+@keyframes kb-burst-four {
   0% {
-    transform: translateY(-6px) scale(0.98);
+    transform: translateY(-6px) scale(0.96);
     opacity: 0;
-    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55);
-  }
-  30% {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-    box-shadow: 0 0 24px 2px rgba(56, 189, 248, 0.35);
-  }
-  100% {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
-  }
-}
-
-@keyframes kb-flash-six {
-  0% {
-    transform: translateY(-8px) scale(0.96);
-    opacity: 0;
-    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.65);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65);
   }
   35% {
-    transform: translateY(0) scale(1.01);
+    transform: translateY(0) scale(1.015);
     opacity: 1;
-    box-shadow: 0 0 28px 4px rgba(251, 191, 36, 0.4);
+    box-shadow: 0 0 28px 6px rgba(34, 197, 94, 0.4);
   }
   100% {
     transform: translateY(0) scale(1);
     opacity: 1;
-    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
   }
 }
 
-@keyframes kb-flash-wicket {
+@keyframes kb-burst-six {
   0% {
-    transform: scale(0.98);
+    transform: translateY(-8px) scale(0.94);
     opacity: 0;
-    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7);
+    box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.75);
+  }
+  35% {
+    transform: translateY(0) scale(1.025);
+    opacity: 1;
+    box-shadow: 0 0 34px 8px rgba(192, 132, 252, 0.45);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(168, 85, 247, 0);
+  }
+}
+
+@keyframes kb-burst-wicket {
+  0% {
+    transform: scale(0.96);
+    opacity: 0;
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75);
   }
   20% {
-    transform: translateX(-3px);
+    transform: translateX(-4px);
     opacity: 1;
   }
-  35% {
-    transform: translateX(3px);
-    box-shadow: 0 0 28px 4px rgba(244, 63, 94, 0.45);
+  38% {
+    transform: translateX(4px);
+    box-shadow: 0 0 32px 8px rgba(239, 68, 68, 0.45);
   }
-  50% {
+  56% {
     transform: translateX(-2px);
   }
-  65% {
+  74% {
     transform: translateX(2px);
   }
   100% {
     transform: translateX(0);
     opacity: 1;
-    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
   }
 }
 
 @keyframes kb-ball-pop {
   0% {
-    transform: scale(0.75);
+    transform: scale(0.7);
     opacity: 0.4;
   }
   70% {
-    transform: scale(1.08);
+    transform: scale(1.12);
     opacity: 1;
   }
   100% {
@@ -94,22 +95,21 @@
 }
 
 .kb-anim-four {
-  animation: kb-flash-four 650ms ease-out both;
+  animation: kb-burst-four 700ms ease-out both;
 }
 
 .kb-anim-six {
-  animation: kb-flash-six 750ms ease-out both;
+  animation: kb-burst-six 800ms ease-out both;
 }
 
 .kb-anim-wicket {
-  animation: kb-flash-wicket 700ms ease-out both;
+  animation: kb-burst-wicket 750ms ease-out both;
 }
 
 .kb-ball-pop {
-  animation: kb-ball-pop 320ms ease-out both;
+  animation: kb-ball-pop 340ms ease-out both;
 }
 
-/* Subtle horizontal scrollbar for mobile tab bar */
 .kb-no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
