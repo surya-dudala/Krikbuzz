@@ -91,4 +91,4 @@ Names match `.env.example` and `server/src/config.js` (never commit real secrets
   - Writing the React/Vite/Tailwind UI (6 tabs, dark/light theme, SVG chart, interactive This Over, commentary filters, expandable scorecard, countdown).
   - Writing Vitest/Supertest integration tests, `tests/contract.test.js`, `scripts/loadtest.js`, and documentation (`ARCHITECTURE.md`, `README.md`, `docs/WALKTHROUGH.md`).
 - **What I checked myself:**
-  - *TODO (author to fill in before submission): e.g. created TiDB Cloud Starter & Render service, configured secrets/env vars, tested live signup/login/predictions/chat/Ask on mobile and desktop, reviewed key code paths for the walkthrough.*
+  - I set up the TiDB database and confirmed the tables, deployed on Render, logged in on the live site, and found the chat loading error there, which I reported with the server logs for fixing.
