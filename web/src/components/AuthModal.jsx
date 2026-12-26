@@ -49,113 +49,116 @@ export default function AuthModal({ open, onClose, onLogin, onSignup }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm rounded-2xl border border-kb-border-strong bg-kb-surface p-5 shadow-2xl"
+        className="w-full max-w-sm overflow-hidden rounded-2xl border border-kb-border bg-kb-surface shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between">
-          <h2 id="auth-modal-title" className="text-lg font-bold text-kb-text">
-            {mode === "login" ? "Sign in to Krikbuzz" : "Create your fan account"}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close dialog"
-            className="rounded-lg p-1.5 text-kb-secondary hover:bg-kb-raised hover:text-kb-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent-border"
-          >
-            ✕
-          </button>
-        </div>
-
-        <div className="mt-4 grid grid-cols-2 gap-1 rounded-lg border border-kb-border bg-kb-input p-1">
-          {["login", "signup"].map((m) => (
+        <div className="kb-hero-rule h-[2px] w-full" aria-hidden="true" />
+        <div className="p-5 sm:p-6">
+          <div className="flex items-center justify-between">
+            <h2 id="auth-modal-title" className="text-base font-bold text-kb-text">
+              {mode === "login" ? "Sign in to Krikbuzz" : "Create your fan account"}
+            </h2>
             <button
-              key={m}
               type="button"
-              onClick={() => {
-                setMode(m);
-                setError("");
-              }}
-              className={`rounded-md py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent-border ${
-                mode === m
-                  ? "bg-kb-raised text-kb-text"
-                  : "text-kb-muted hover:text-kb-text"
-              }`}
+              onClick={onClose}
+              aria-label="Close dialog"
+              className="rounded-lg p-1.5 text-kb-secondary transition-colors hover:bg-kb-raised hover:text-kb-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent"
             >
-              {m === "login" ? "Sign in" : "Sign up"}
+              ✕
             </button>
-          ))}
-        </div>
+          </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-          {mode === "signup" && (
+          <div className="mt-4 grid grid-cols-2 gap-1 rounded-lg border border-kb-border bg-kb-bg p-1">
+            {["login", "signup"].map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => {
+                  setMode(m);
+                  setError("");
+                }}
+                className={`rounded-md py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent ${
+                  mode === m
+                    ? "bg-kb-raised text-kb-text"
+                    : "text-kb-secondary hover:text-kb-text"
+                }`}
+              >
+                {m === "login" ? "Sign in" : "Sign up"}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+            {mode === "signup" && (
+              <div>
+                <label htmlFor="auth-name" className="block text-[11px] font-semibold uppercase tracking-wider text-kb-secondary">
+                  Name
+                </label>
+                <input
+                  id="auth-name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
+                  className="mt-1 w-full rounded-lg border border-kb-border bg-kb-bg px-3 py-2 text-sm text-kb-text placeholder-kb-secondary focus:border-kb-accent focus:outline-none focus:ring-1 focus:ring-kb-accent"
+                  placeholder="Your name"
+                />
+              </div>
+            )}
+
             <div>
-              <label htmlFor="auth-name" className="block text-xs font-medium text-kb-secondary">
-                Name
+              <label htmlFor="auth-email" className="block text-[11px] font-semibold uppercase tracking-wider text-kb-secondary">
+                Email
               </label>
               <input
-                id="auth-name"
-                type="text"
+                id="auth-email"
+                type="email"
                 required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                autoComplete="name"
-                className="mt-1 w-full rounded-lg border border-kb-border-strong bg-kb-input px-3 py-2 text-sm text-kb-text placeholder-kb-muted focus:border-kb-accent-border focus:outline-none focus:ring-2 focus:ring-kb-accent-border"
-                placeholder="Your name"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                className="mt-1 w-full rounded-lg border border-kb-border bg-kb-bg px-3 py-2 text-sm text-kb-text placeholder-kb-secondary focus:border-kb-accent focus:outline-none focus:ring-1 focus:ring-kb-accent"
+                placeholder="you@example.com"
               />
             </div>
-          )}
 
-          <div>
-            <label htmlFor="auth-email" className="block text-xs font-medium text-kb-secondary">
-              Email
-            </label>
-            <input
-              id="auth-email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              className="mt-1 w-full rounded-lg border border-kb-border-strong bg-kb-input px-3 py-2 text-sm text-kb-text placeholder-kb-muted focus:border-kb-accent-border focus:outline-none focus:ring-2 focus:ring-kb-accent-border"
-              placeholder="you@example.com"
-            />
-          </div>
+            <div>
+              <label htmlFor="auth-password" className="block text-[11px] font-semibold uppercase tracking-wider text-kb-secondary">
+                Password
+              </label>
+              <input
+                id="auth-password"
+                type="password"
+                required
+                minLength={mode === "signup" ? 8 : 1}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                className="mt-1 w-full rounded-lg border border-kb-border bg-kb-bg px-3 py-2 text-sm text-kb-text placeholder-kb-secondary focus:border-kb-accent focus:outline-none focus:ring-1 focus:ring-kb-accent"
+                placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
+              />
+            </div>
 
-          <div>
-            <label htmlFor="auth-password" className="block text-xs font-medium text-kb-secondary">
-              Password
-            </label>
-            <input
-              id="auth-password"
-              type="password"
-              required
-              minLength={mode === "signup" ? 8 : 1}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === "signup" ? "new-password" : "current-password"}
-              className="mt-1 w-full rounded-lg border border-kb-border-strong bg-kb-input px-3 py-2 text-sm text-kb-text placeholder-kb-muted focus:border-kb-accent-border focus:outline-none focus:ring-2 focus:ring-kb-accent-border"
-              placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
-            />
-          </div>
+            {error && (
+              <p role="alert" className="rounded-lg border border-kb-danger/40 bg-kb-danger-surface px-3 py-2 text-xs font-medium text-kb-danger">
+                {error}
+              </p>
+            )}
 
-          {error && (
-            <p role="alert" className="rounded-lg border border-kb-danger-border bg-kb-danger-surface px-3 py-2 text-xs text-kb-danger-text">
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-lg border border-kb-accent-border bg-kb-accent py-2.5 text-sm font-semibold text-kb-on-accent hover:bg-kb-accent-hover disabled:cursor-not-allowed disabled:border-kb-border disabled:bg-kb-raised disabled:text-kb-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent-border"
-          >
-            {submitting
-              ? "Please wait..."
-              : mode === "login"
-                ? "Sign in"
-                : "Create account"}
-          </button>
-        </form>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full rounded-lg bg-kb-accent py-2.5 text-sm font-semibold text-kb-on-accent transition-colors hover:bg-kb-accent-hover disabled:cursor-not-allowed disabled:bg-kb-raised disabled:text-kb-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-teal"
+            >
+              {submitting
+                ? "Please wait..."
+                : mode === "login"
+                  ? "Sign in"
+                  : "Create account"}
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   );

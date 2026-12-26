@@ -2,101 +2,83 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Single light "white and crimson" theme — every color in web/ references these variables. */
+/* Krikbuzz Live — International Sports Broadcast Palette */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --kb-bg: #f6f6f4;
-  --kb-surface: #ffffff;
-  --kb-surface-raised: #efefe9;
-  --kb-input: #ffffff;
+  --kb-bg: #0B1220;
+  --kb-surface: #111D30;
+  --kb-surface-raised: #19283D;
 
-  --kb-border: #e2e2de;
-  --kb-border-strong: #c9c9c2;
+  --kb-border: #26364B;
+  --kb-border-strong: #344A66;
 
-  --kb-text: #141414;
-  --kb-text-secondary: #55555a;
-  --kb-text-muted: #55555a;
+  --kb-text: #F1F5F9;
+  --kb-text-secondary: #94A3B8;
 
-  /* Crimson accent (buttons, active tab, score header) */
-  --kb-accent: #b4123a;
-  --kb-accent-hover: #960f30;
-  --kb-accent-border: #b4123a;
-  --kb-accent-text: #b4123a;
-  --kb-accent-surface: #fdf2f4;
-  --kb-on-accent: #ffffff;
-  --kb-on-accent-muted: #ffe1e7;
-  --kb-accent-divider: rgba(255, 225, 231, 0.32);
-  --kb-accent-track: rgba(255, 255, 255, 0.28);
+  /* Restrained emerald primary accent */
+  --kb-accent: #10B981;
+  --kb-accent-hover: #0EA472;
+  --kb-accent-surface: #0D2927;
+  --kb-on-accent: #0B1220;
 
-  /* Cricket ball outcomes */
-  --kb-ball: #e2e2de;
-  --kb-ball-text: #141414;
+  /* Cool teal secondary accent */
+  --kb-accent-2: #2DD4BF;
+  --kb-accent-2-surface: #0F2B34;
+  --kb-on-accent-2: #0B1220;
 
-  --kb-four: #1d4ed8;
-  --kb-four-border: #1d4ed8;
-  --kb-four-surface: #eff6ff;
-  --kb-on-four: #ffffff;
+  /* Wicket & error */
+  --kb-danger: #EF6461;
+  --kb-danger-surface: #2B1B24;
+  --kb-on-danger: #0B1220;
 
-  --kb-six: #6d28d9;
-  --kb-six-border: #6d28d9;
-  --kb-six-surface: #f5f3ff;
-  --kb-on-six: #ffffff;
+  /* Champagne gold special highlights */
+  --kb-highlight: #D6B46A;
+  --kb-highlight-surface: #272620;
+  --kb-on-highlight: #0B1220;
 
-  --kb-wicket: #141414;
-  --kb-wicket-border: #141414;
-  --kb-wicket-surface: #f1f1ed;
-  --kb-on-wicket: #ffffff;
-
-  /* Error & alerts */
-  --kb-danger: #b4123a;
-  --kb-danger-border: #dc2626;
-  --kb-danger-text: #991b1b;
-  --kb-danger-surface: #fef2f2;
-  --kb-on-danger: #ffffff;
-
-  /* Wide, no-ball, extras & warnings */
-  --kb-warning: #fbbf24;
-  --kb-warning-border: #d97706;
-  --kb-warning-text: #92400e;
-  --kb-warning-surface: #fffbeb;
-  --kb-on-warning: #141414;
-
-  --kb-chart-bar: #c9c9c2;
-  --kb-backdrop: rgba(20, 20, 20, 0.55);
+  --kb-backdrop: rgba(11, 18, 32, 0.8);
 }
 
 @layer base {
-
   html,
   body {
     overflow-x: hidden;
     background-color: var(--kb-bg);
     color: var(--kb-text);
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: Inter, Manrope, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
 
   input,
   select,
   textarea {
-    background-color: var(--kb-input);
+    background-color: var(--kb-bg);
     color: var(--kb-text);
     border-color: var(--kb-border);
   }
 
   option {
-    background-color: var(--kb-surface);
+    background-color: var(--kb-surface-raised);
     color: var(--kb-text);
   }
 }
 
-/* Subtle score-change pulse */
+/* Broadcast hero hairline */
+.kb-hero-rule {
+  background: linear-gradient(90deg, var(--kb-accent) 0%, var(--kb-accent-2) 55%, var(--kb-highlight) 100%);
+}
+
+/* Chase progress bar fill */
+.kb-progress-fill {
+  background: linear-gradient(90deg, var(--kb-accent) 0%, var(--kb-accent-2) 100%);
+}
+
+/* Subtle score-change tick */
 @keyframes kb-score-tick {
   0% {
-    opacity: 0.7;
+    opacity: 0.72;
     transform: translateY(-2px);
   }
-
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -104,20 +86,18 @@
 }
 
 .kb-score-tick {
-  animation: kb-score-tick 260ms ease-out both;
+  animation: kb-score-tick 240ms ease-out both;
 }
 
 .kb-no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-
 .kb-no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {
@@ -125,4 +105,4 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
+}

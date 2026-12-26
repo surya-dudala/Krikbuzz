@@ -27,8 +27,8 @@ export default function RunsPerOverChart({ balls }) {
   if (overs.length === 0) return null;
 
   const maxRuns = Math.max(12, ...overs.map((o) => o.runs));
-  const chartHeight = 110;
-  const topPad = 18;
+  const chartHeight = 114;
+  const topPad = 20;
   const bottomPad = 22;
   const plotHeight = chartHeight - topPad - bottomPad;
   const colWidth = 34;
@@ -40,19 +40,19 @@ export default function RunsPerOverChart({ balls }) {
   return (
     <section
       aria-label="Runs per over chart"
-      className="rounded-lg border border-kb-border bg-kb-surface p-3.5"
+      className="rounded-xl border border-kb-border bg-kb-surface p-4"
     >
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-kb-text">
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <h2 className="text-[11px] font-bold uppercase tracking-widest text-kb-text">
           Runs Per Over
         </h2>
         {active && (
           <span className="text-[11px] tabular-nums text-kb-secondary">
-            Ov {active.over}:{" "}
+            Over {active.over}:{" "}
             <strong className="text-kb-text">{active.runs} runs</strong>
             {active.wickets > 0 && (
-              <strong className="ml-1.5 text-kb-danger-text">
-                {active.wickets} wkt{active.wickets === 1 ? "" : "s"}
+              <strong className="ml-1.5 text-kb-danger">
+                · {active.wickets} wkt{active.wickets === 1 ? "" : "s"}
               </strong>
             )}
           </span>
@@ -62,9 +62,9 @@ export default function RunsPerOverChart({ balls }) {
       <div className="overflow-x-auto kb-no-scrollbar">
         <svg
           viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-          className="h-[116px] w-full min-w-[260px]"
+          className="h-[118px] w-full min-w-[260px]"
           role="img"
-          aria-label="Bar chart of runs scored per recent over with red markers for wickets"
+          aria-label="Bar chart of runs scored per recent over with markers for wickets"
         >
           {/* Baseline */}
           <line
@@ -114,13 +114,13 @@ export default function RunsPerOverChart({ balls }) {
                   y={yTop}
                   width={barW}
                   height={barH}
-                  rx="2"
+                  rx="3"
                   fill={
                     isSelected
-                      ? "var(--kb-accent-border)"
+                      ? "var(--kb-accent)"
                       : entry.runs >= 11
-                        ? "var(--kb-accent)"
-                        : "var(--kb-chart-bar)"
+                        ? "var(--kb-accent-2)"
+                        : "var(--kb-border-strong)"
                   }
                 />
 
@@ -132,7 +132,7 @@ export default function RunsPerOverChart({ balls }) {
                       cx={xCenter}
                       cy={Math.max(5, yTop - 6 - wIdx * 6)}
                       r="3"
-                      fill="var(--kb-wicket)"
+                      fill="var(--kb-danger)"
                     />
                   ))}
 
@@ -152,12 +152,18 @@ export default function RunsPerOverChart({ balls }) {
         </svg>
       </div>
 
-      <div className="mt-1.5 flex items-center justify-between text-[10px] text-kb-muted">
+      <div className="mt-2 flex items-center justify-between text-[10px] text-kb-secondary">
         <span>Tap or hover an over bar</span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-2 w-2 rounded-full bg-kb-wicket" aria-hidden="true" />
-          Wicket
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full bg-kb-teal" aria-hidden="true" />
+            11+ runs
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full bg-kb-danger" aria-hidden="true" />
+            Wicket
+          </span>
+        </div>
       </div>
     </section>
   );

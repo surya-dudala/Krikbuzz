@@ -16,41 +16,41 @@ function TabIcon({ id }) {
   switch (id) {
     case "live":
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={cls} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={cls} aria-hidden="true">
           <circle cx="12" cy="12" r="2.5" fill="currentColor" />
           <path d="M6.3 17.7a8 8 0 0 1 0-11.4M17.7 6.3a8 8 0 0 1 0 11.4" strokeLinecap="round" />
         </svg>
       );
     case "scorecard":
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={cls} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={cls} aria-hidden="true">
           <rect x="4" y="4" width="16" height="16" rx="2" />
           <path d="M8 9h8M8 13h8M8 17h4" strokeLinecap="round" />
         </svg>
       );
     case "predict":
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={cls} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={cls} aria-hidden="true">
           <circle cx="12" cy="12" r="8" />
           <circle cx="12" cy="12" r="2.5" fill="currentColor" />
         </svg>
       );
     case "chat":
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={cls} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={cls} aria-hidden="true">
           <path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16H9l-4 3.5V16H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5Z" strokeLinejoin="round" />
         </svg>
       );
     case "ask":
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={cls} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={cls} aria-hidden="true">
           <circle cx="12" cy="12" r="8" />
           <path d="M9.8 9.5a2.3 2.3 0 1 1 3.7 1.8c-.9.6-1.5 1-1.5 2M12 16.5h.01" strokeLinecap="round" />
         </svg>
       );
     default:
       return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={cls} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={cls} aria-hidden="true">
           <path d="M6 20v-7M12 20V5M18 20v-10" strokeLinecap="round" />
         </svg>
       );
@@ -78,7 +78,7 @@ export default function App() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-kb-bg text-kb-text">
       {/* Single sticky container holding ScoreHeader + tab bar together so they never overlap */}
-      <div className="sticky top-0 z-20 border-b border-kb-border bg-kb-bg">
+      <div className="sticky top-0 z-20 border-b border-kb-border bg-kb-bg/95 backdrop-blur-sm">
         <ScoreHeader
           match={match}
           scorecard={scorecard}
@@ -91,17 +91,17 @@ export default function App() {
         {status === "offline" && (
           <div
             role="status"
-            className="border-t border-kb-danger-border bg-kb-danger px-3 py-1.5 text-center text-xs font-semibold text-kb-on-danger"
+            className="border-t border-kb-danger/40 bg-kb-danger-surface px-3 py-1.5 text-center text-xs font-medium text-kb-danger"
           >
-            Offline — showing the last received score until connection returns.
+            You are offline — showing the last received match state until connection returns.
           </div>
         )}
         {status === "reconnecting" && (
           <div
             role="status"
-            className="border-t border-kb-warning-border bg-kb-warning px-3 py-1.5 text-center text-xs font-semibold text-kb-on-warning"
+            className="border-t border-kb-gold/40 bg-kb-gold-surface px-3 py-1.5 text-center text-xs font-medium text-kb-gold"
           >
-            Reconnecting and catching up missed deliveries...
+            Reconnecting to the live feed and catching up missed deliveries...
           </div>
         )}
 
@@ -111,7 +111,7 @@ export default function App() {
         >
           <div
             role="tablist"
-            className="kb-no-scrollbar mx-auto flex max-w-7xl flex-nowrap items-center gap-1.5 overflow-x-auto px-3 py-1.5 sm:px-5 lg:px-6"
+            className="kb-no-scrollbar mx-auto flex max-w-7xl flex-nowrap items-stretch gap-0.5 overflow-x-auto px-2 sm:px-5 lg:px-6"
           >
             {TABS.map((tab) => {
               const active = activeTab === tab.id;
@@ -122,14 +122,22 @@ export default function App() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold leading-normal tracking-wide transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent ${
+                  className={`relative inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-xs font-semibold tracking-wide transition-colors sm:text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-kb-accent ${
                     active
-                      ? "bg-kb-accent text-kb-on-accent shadow-sm"
-                      : "text-kb-secondary hover:bg-kb-raised hover:text-kb-text"
+                      ? "bg-kb-raised/60 text-kb-text"
+                      : "text-kb-secondary hover:bg-kb-raised/40 hover:text-kb-text"
                   }`}
                 >
-                  <TabIcon id={tab.id} />
+                  <span className={active ? "text-kb-accent" : "text-kb-secondary"}>
+                    <TabIcon id={tab.id} />
+                  </span>
                   <span>{tab.label}</span>
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[2px] bg-kb-accent"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -137,7 +145,7 @@ export default function App() {
         </nav>
       </div>
 
-      <main className="mx-auto max-w-7xl px-3 py-4 sm:px-5 lg:px-6 lg:py-5">
+      <main className="mx-auto max-w-7xl px-3 py-4 sm:px-5 lg:px-6 lg:py-6">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-5">
           <div className="min-w-0">
             {activeTab === "live" && (
@@ -203,7 +211,7 @@ export default function App() {
 
           <aside
             aria-label="Live match sidebar"
-            className="hidden lg:sticky lg:top-[200px] lg:flex lg:flex-col lg:gap-4"
+            className="hidden lg:sticky lg:top-[224px] lg:flex lg:flex-col lg:gap-4"
           >
             <ThisOverCard balls={balls} />
             {activeTab !== "leaderboard" && (

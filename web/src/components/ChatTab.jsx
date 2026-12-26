@@ -74,35 +74,35 @@ export default function ChatTab({ matchId = "demo", token, user, liveMessages, i
   }
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg border border-kb-border bg-kb-surface">
-      <div className="flex items-center justify-between border-b border-kb-border px-3.5 py-2.5">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-kb-text">
+    <div className="flex flex-col overflow-hidden rounded-xl border border-kb-border bg-kb-surface">
+      <div className="flex items-center justify-between border-b border-kb-border px-4 py-3">
+        <h2 className="text-[11px] font-bold uppercase tracking-widest text-kb-text">
           Fan Chat
         </h2>
-        <span className="text-[11px] text-kb-muted">5 msgs / 10s · Moderated</span>
+        <span className="text-[11px] text-kb-secondary">5 msgs / 10s · Moderated</span>
       </div>
 
       {/* Intentionally NOT aria-live so chat never interrupts score announcements. */}
-      <div className="h-80 space-y-2 overflow-y-auto px-3 py-3 sm:h-96">
+      <div className="h-80 space-y-2.5 overflow-y-auto px-3.5 py-3.5 sm:h-96">
         {loading ? (
-          <div className="space-y-2" aria-busy="true">
-            <div className="h-10 animate-pulse rounded bg-kb-raised" />
-            <div className="h-10 animate-pulse rounded bg-kb-raised" />
+          <div className="space-y-2.5" aria-busy="true">
+            <div className="h-12 w-3/4 animate-pulse rounded-xl bg-kb-raised" />
+            <div className="ml-auto h-12 w-2/3 animate-pulse rounded-xl bg-kb-raised" />
           </div>
         ) : loadError ? (
-          <div className="rounded-lg border border-kb-danger-border bg-kb-danger-surface p-4 text-center">
-            <p className="text-xs text-kb-danger-text">{loadError}</p>
+          <div className="rounded-xl border border-kb-danger/40 bg-kb-danger-surface p-5 text-center">
+            <p className="text-xs font-medium text-kb-danger">{loadError}</p>
             <button
               type="button"
               onClick={loadHistory}
-              className="mt-2 rounded border border-kb-border-strong bg-kb-raised px-3 py-1 text-xs font-medium text-kb-text hover:border-kb-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent-border"
+              className="mt-3 rounded-lg border border-kb-border-strong bg-kb-surface px-3.5 py-1.5 text-xs font-medium text-kb-text transition-colors hover:bg-kb-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent"
             >
               Retry
             </button>
           </div>
         ) : messages.length === 0 ? (
-          <p className="py-12 text-center text-xs text-kb-secondary">
-            No messages yet. Start the conversation.
+          <p className="py-14 text-center text-xs text-kb-secondary">
+            No messages yet. Join the match conversation below.
           </p>
         ) : (
           messages.map((m) => {
@@ -113,19 +113,19 @@ export default function ChatTab({ matchId = "demo", token, user, liveMessages, i
                 className={`flex ${isMine ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[82%] rounded-lg border px-3 py-2 ${
+                  className={`max-w-[82%] rounded-xl border px-3.5 py-2.5 ${
                     isMine
-                      ? "border-kb-accent-border bg-kb-accent-surface"
-                      : "border-kb-border bg-kb-input"
+                      ? "border-kb-accent/40 bg-kb-accent-surface"
+                      : "border-kb-border bg-kb-raised/65"
                   }`}
                 >
                   <div className="flex items-center gap-2 text-[10px]">
-                    <span className={`font-semibold ${isMine ? "text-kb-accent-text" : "text-kb-secondary"}`}>
+                    <span className={`font-semibold ${isMine ? "text-kb-accent" : "text-kb-teal"}`}>
                       {isMine ? "You" : m.userName}
                     </span>
-                    <span className="tabular-nums text-kb-muted">{formatTime(m.createdAt)}</span>
+                    <span className="tabular-nums text-kb-secondary">{formatTime(m.createdAt)}</span>
                   </div>
-                  <p className="mt-0.5 break-words text-sm leading-snug text-kb-text">{m.text}</p>
+                  <p className="mt-1 break-words text-sm leading-snug text-kb-text">{m.text}</p>
                 </div>
               </div>
             );
@@ -134,14 +134,14 @@ export default function ChatTab({ matchId = "demo", token, user, liveMessages, i
         <div ref={bottomRef} />
       </div>
 
-      <div className="border-t border-kb-border bg-kb-input p-3">
+      <div className="border-t border-kb-border bg-kb-bg/70 p-3.5">
         {!user || !token ? (
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-kb-secondary">
-            <span>Sign in to join the live chat.</span>
+            <span>Sign in to participate in the live fan chat.</span>
             <button
               type="button"
               onClick={onOpenAuth}
-              className="rounded border border-kb-accent-border bg-kb-accent px-3 py-1.5 font-semibold text-kb-on-accent hover:bg-kb-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent-border"
+              className="rounded-lg bg-kb-accent px-3.5 py-1.5 font-semibold text-kb-on-accent transition-colors hover:bg-kb-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-teal"
             >
               Sign in
             </button>
@@ -160,21 +160,21 @@ export default function ChatTab({ matchId = "demo", token, user, liveMessages, i
                 disabled={sending || !isOnline}
                 onChange={(e) => setText(e.target.value)}
                 placeholder={isOnline ? "Write a message..." : "Offline"}
-                className="min-w-0 flex-1 rounded border border-kb-border-strong bg-kb-surface px-3 py-2 text-sm text-kb-text placeholder-kb-muted focus:border-kb-accent-border focus:outline-none focus:ring-1 focus:ring-kb-accent-border disabled:cursor-not-allowed disabled:bg-kb-raised disabled:text-kb-muted"
+                className="min-w-0 flex-1 rounded-lg border border-kb-border bg-kb-bg px-3 py-2 text-sm text-kb-text placeholder-kb-secondary focus:border-kb-accent focus:outline-none focus:ring-1 focus:ring-kb-accent disabled:cursor-not-allowed disabled:bg-kb-raised disabled:text-kb-secondary"
               />
               <button
                 type="submit"
                 disabled={sending || !isOnline || !text.trim()}
-                className="shrink-0 rounded border border-kb-accent-border bg-kb-accent px-4 py-2 text-xs font-semibold text-kb-on-accent hover:bg-kb-accent-hover disabled:cursor-not-allowed disabled:border-kb-border disabled:bg-kb-raised disabled:text-kb-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent-border"
+                className="shrink-0 rounded-lg bg-kb-accent px-4 py-2 text-xs font-semibold text-kb-on-accent transition-colors hover:bg-kb-accent-hover disabled:cursor-not-allowed disabled:bg-kb-raised disabled:text-kb-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-teal"
               >
                 {sending ? "..." : "Send"}
               </button>
             </div>
             <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="text-kb-danger-text" role={sendError ? "alert" : undefined}>
+              <span className="font-medium text-kb-danger" role={sendError ? "alert" : undefined}>
                 {sendError}
               </span>
-              <span className="ml-auto tabular-nums text-kb-muted">
+              <span className="ml-auto tabular-nums text-kb-secondary">
                 {text.length}/{MAX_LEN}
               </span>
             </div>
