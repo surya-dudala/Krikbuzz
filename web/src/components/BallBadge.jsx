@@ -19,8 +19,11 @@ export function getBallBadgeClasses(ball) {
   ) {
     return "border-kb-warning-border bg-kb-warning text-kb-on-warning";
   }
-  if (ball.runsBat === 4 || ball.runsBat === 6) {
-    return "border-kb-accent-border bg-kb-accent text-kb-on-accent";
+  if (ball.runsBat === 4) {
+    return "border-kb-four-border bg-kb-four text-kb-on-four";
+  }
+  if (ball.runsBat === 6) {
+    return "border-kb-six-border bg-kb-six text-kb-on-six";
   }
   if (ball.runsBat === 0) {
     return "border-kb-border-strong bg-kb-input text-kb-secondary";

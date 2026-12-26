@@ -12,8 +12,11 @@ const FILTERS = [
 function getRowAccent(ball) {
   if (ball.isWicket) return "border-l-4 border-l-kb-danger-border border-kb-border bg-kb-danger-surface";
   if (ball.extraType) return "border-l-4 border-l-kb-warning-border border-kb-border bg-kb-warning-surface";
-  if (ball.runsBat === 4 || ball.runsBat === 6) {
-    return "border-l-4 border-l-kb-accent-border border-kb-border bg-kb-accent-surface";
+  if (ball.runsBat === 4) {
+    return "border-l-4 border-l-kb-four-border border-kb-border bg-kb-four-surface";
+  }
+  if (ball.runsBat === 6) {
+    return "border-l-4 border-l-kb-six-border border-kb-border bg-kb-six-surface";
   }
   return "border-kb-border bg-kb-surface";
 }

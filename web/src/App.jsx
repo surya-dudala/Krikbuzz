@@ -124,7 +124,7 @@ export default function App() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2 text-xs font-semibold leading-normal tracking-wide transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-kb-accent-border ${
                     active
-                      ? "border-kb-accent-border bg-kb-raised text-kb-text"
+                      ? "border-kb-accent-border bg-kb-raised text-kb-accent-text"
                       : "border-transparent text-kb-secondary hover:bg-kb-surface hover:text-kb-text"
                   }`}
                 >
