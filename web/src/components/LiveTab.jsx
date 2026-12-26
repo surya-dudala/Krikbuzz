@@ -10,12 +10,12 @@ const FILTERS = [
 ];
 
 function getRowAccent(ball) {
-  if (ball.isWicket) return "border-l-4 border-l-red-600 border-neutral-700 bg-[#140d0f]";
-  if (ball.extraType) return "border-l-4 border-l-amber-500 border-neutral-700 bg-[#14110b]";
+  if (ball.isWicket) return "border-l-4 border-l-kb-danger-border border-kb-border bg-kb-danger-surface";
+  if (ball.extraType) return "border-l-4 border-l-kb-warning-border border-kb-border bg-kb-warning-surface";
   if (ball.runsBat === 4 || ball.runsBat === 6) {
-    return "border-l-4 border-l-emerald-600 border-neutral-700 bg-[#0c1411]";
+    return "border-l-4 border-l-kb-accent-border border-kb-border bg-kb-accent-surface";
   }
-  return "border-neutral-700 bg-[#0e1014]";
+  return "border-kb-border bg-kb-surface";
 }
 
 export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
@@ -31,21 +31,21 @@ export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
   if (loading) {
     return (
       <div className="space-y-3" aria-busy="true">
-        <div className="h-24 animate-pulse rounded-lg bg-neutral-900" />
-        <div className="h-28 animate-pulse rounded-lg bg-neutral-900" />
-        <div className="h-16 animate-pulse rounded-lg bg-neutral-900" />
+        <div className="h-24 animate-pulse rounded-lg bg-kb-raised" />
+        <div className="h-28 animate-pulse rounded-lg bg-kb-raised" />
+        <div className="h-16 animate-pulse rounded-lg bg-kb-raised" />
       </div>
     );
   }
 
   if (error && balls.length === 0) {
     return (
-      <div className="rounded-lg border border-red-500/40 bg-red-950/20 p-5 text-center">
-        <p className="text-sm text-red-200">{error}</p>
+      <div className="rounded-lg border border-kb-danger-border bg-kb-danger-surface p-5 text-center">
+        <p className="text-sm text-kb-danger-text">{error}</p>
         <button
           type="button"
           onClick={onRetry}
-          className="mt-3 rounded bg-emerald-500 px-4 py-1.5 text-xs font-semibold text-neutral-950 hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+          className="mt-3 rounded border border-kb-accent-border bg-kb-accent px-4 py-1.5 text-xs font-semibold text-kb-on-accent hover:bg-kb-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent-border"
         >
           Retry
         </button>
@@ -71,24 +71,24 @@ export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
           aria-label="Current batters and bowler"
           className="grid gap-3 sm:grid-cols-2"
         >
-          <div className="rounded-lg border border-neutral-700 bg-[#0e1014] p-3.5">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-neutral-300">
+          <div className="rounded-lg border border-kb-border bg-kb-surface p-3.5">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-kb-muted">
               At the crease
             </h2>
             <div className="mt-2 space-y-1.5 text-sm">
               {[striker, nonStriker].filter(Boolean).map((b, idx) => (
                 <div
                   key={b.name}
-                  className="flex items-center justify-between gap-2 rounded bg-[#050506] px-2.5 py-1.5 border border-neutral-800"
+                  className="flex items-center justify-between gap-2 rounded border border-kb-border bg-kb-input px-2.5 py-1.5"
                 >
-                  <span className="truncate font-semibold text-white">
+                  <span className="truncate font-semibold text-kb-text">
                     {b.name}
                     {idx === 0 && (
-                      <span className="ml-1 text-emerald-400" aria-label="on strike">*</span>
+                      <span className="ml-1 text-kb-accent-text" aria-label="on strike">*</span>
                     )}
                   </span>
-                  <span className="shrink-0 text-xs tabular-nums text-neutral-300">
-                    <strong className="text-sm font-bold text-white">{b.runs}</strong> ({b.balls})
+                  <span className="shrink-0 text-xs tabular-nums text-kb-secondary">
+                    <strong className="text-sm font-bold text-kb-text">{b.runs}</strong> ({b.balls})
                     <span className="ml-2">SR {b.strikeRate.toFixed(0)}</span>
                   </span>
                 </div>
@@ -97,21 +97,21 @@ export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
           </div>
 
           {bowler && (
-            <div className="rounded-lg border border-neutral-700 bg-[#0e1014] p-3.5">
-              <h2 className="text-[11px] font-bold uppercase tracking-wider text-neutral-300">
+            <div className="rounded-lg border border-kb-border bg-kb-surface p-3.5">
+              <h2 className="text-[11px] font-bold uppercase tracking-wider text-kb-muted">
                 Current bowler
               </h2>
-              <div className="mt-2 rounded border border-neutral-800 bg-[#050506] px-2.5 py-2">
+              <div className="mt-2 rounded border border-kb-border bg-kb-input px-2.5 py-2">
                 <div className="flex items-center justify-between gap-2 text-sm">
-                  <span className="truncate font-semibold text-white">{bowler.name}</span>
-                  <span className="shrink-0 text-xs tabular-nums text-neutral-300">
-                    <strong className="text-sm font-bold text-white">
+                  <span className="truncate font-semibold text-kb-text">{bowler.name}</span>
+                  <span className="shrink-0 text-xs tabular-nums text-kb-secondary">
+                    <strong className="text-sm font-bold text-kb-text">
                       {bowler.wickets}/{bowler.runs}
                     </strong>{" "}
                     ({bowler.overs})
                   </span>
                 </div>
-                <div className="mt-1 flex items-center justify-between text-[11px] tabular-nums text-neutral-300">
+                <div className="mt-1 flex items-center justify-between text-[11px] tabular-nums text-kb-secondary">
                   <span>Econ {bowler.economy.toFixed(2)}</span>
                   <span>WD {bowler.wides} · NB {bowler.noballs}</span>
                 </div>
@@ -127,7 +127,7 @@ export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
       {/* Commentary feed with All / Wickets / Boundaries filter */}
       <section aria-label="Ball by ball commentary" className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-white">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-kb-text">
             Commentary
           </h2>
           <div className="flex items-center gap-1" role="group" aria-label="Filter commentary">
@@ -139,10 +139,10 @@ export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setFilter(f.id)}
-                  className={`rounded border px-2.5 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+                  className={`rounded border px-2.5 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent-border ${
                     active
-                      ? "border-emerald-500 bg-emerald-700 text-white"
-                      : "border-neutral-600 bg-[#0e1014] text-neutral-200 hover:border-neutral-400 hover:text-white"
+                      ? "border-kb-accent-border bg-kb-accent text-kb-on-accent"
+                      : "border-kb-border-strong bg-kb-surface text-kb-secondary hover:border-kb-secondary hover:text-kb-text"
                   }`}
                 >
                   {f.label}
@@ -153,7 +153,7 @@ export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
         </div>
 
         {filteredFeed.length === 0 ? (
-          <div className="rounded-lg border border-neutral-700 bg-[#0e1014] p-6 text-center text-xs text-neutral-200">
+          <div className="rounded-lg border border-kb-border bg-kb-surface p-6 text-center text-xs text-kb-secondary">
             {filter === "all"
               ? "Waiting for the next delivery..."
               : `No ${filter} in the latest deliveries yet.`}
@@ -167,26 +167,26 @@ export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
               >
                 <div className="flex items-start gap-3">
                   <div className="flex w-10 shrink-0 flex-col items-center gap-1">
-                    <span className="text-[11px] font-semibold tabular-nums text-neutral-300">
+                    <span className="text-[11px] font-semibold tabular-nums text-kb-secondary">
                       {ball.over - 1}.{ball.ballInOver}
                     </span>
                     <BallBadge ball={ball} size="sm" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-semibold text-neutral-200">
+                      <span className="font-semibold text-kb-secondary">
                         {ball.bowler} to {ball.batsman}
                       </span>
                       {ball.commentarySource === "ai" && (
-                        <span className="rounded border border-emerald-500 bg-emerald-700 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
+                        <span className="rounded border border-kb-accent-border bg-kb-accent px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-kb-on-accent">
                           AI
                         </span>
                       )}
-                      <span className="ml-auto text-[10px] tabular-nums text-neutral-300">
+                      <span className="ml-auto text-[10px] tabular-nums text-kb-muted">
                         #{ball.seq}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm leading-relaxed text-white">
+                    <p className="mt-1 text-sm leading-relaxed text-kb-text">
                       {ball.commentary}
                     </p>
                   </div>

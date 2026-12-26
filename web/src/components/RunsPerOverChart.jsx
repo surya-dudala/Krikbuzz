@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-// Pure SVG runs-per-over bar chart with red wicket markers and tap/hover detail readout.
+// Pure SVG runs-per-over bar chart with wicket markers and tap/hover detail readout.
 export default function RunsPerOverChart({ balls }) {
   const [selectedOver, setSelectedOver] = useState(null);
 
@@ -40,18 +40,18 @@ export default function RunsPerOverChart({ balls }) {
   return (
     <section
       aria-label="Runs per over chart"
-      className="rounded-lg border border-neutral-700 bg-[#0e1014] p-3.5"
+      className="rounded-lg border border-kb-border bg-kb-surface p-3.5"
     >
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-white">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-kb-text">
           Runs Per Over
         </h2>
         {active && (
-          <span className="text-[11px] tabular-nums text-neutral-300">
+          <span className="text-[11px] tabular-nums text-kb-secondary">
             Ov {active.over}:{" "}
-            <strong className="text-white">{active.runs} runs</strong>
+            <strong className="text-kb-text">{active.runs} runs</strong>
             {active.wickets > 0 && (
-              <strong className="ml-1.5 text-red-400">
+              <strong className="ml-1.5 text-kb-danger-text">
                 {active.wickets} wkt{active.wickets === 1 ? "" : "s"}
               </strong>
             )}
@@ -72,7 +72,7 @@ export default function RunsPerOverChart({ balls }) {
             y1={topPad + plotHeight}
             x2={chartWidth - 8}
             y2={topPad + plotHeight}
-            stroke="#262a33"
+            stroke="var(--kb-border)"
             strokeWidth="1"
           />
 
@@ -115,7 +115,13 @@ export default function RunsPerOverChart({ balls }) {
                   width={barW}
                   height={barH}
                   rx="2"
-                  fill={isSelected ? "#059669" : entry.runs >= 11 ? "#047857" : "#52525b"}
+                  fill={
+                    isSelected
+                      ? "var(--kb-accent-border)"
+                      : entry.runs >= 11
+                        ? "var(--kb-accent)"
+                        : "var(--kb-chart-bar)"
+                  }
                 />
 
                 {/* Wicket marker dot(s) */}
@@ -126,7 +132,7 @@ export default function RunsPerOverChart({ balls }) {
                       cx={xCenter}
                       cy={Math.max(5, yTop - 6 - wIdx * 6)}
                       r="3"
-                      fill="#dc2626"
+                      fill="var(--kb-danger-border)"
                     />
                   ))}
 
@@ -135,7 +141,7 @@ export default function RunsPerOverChart({ balls }) {
                   y={chartHeight - 6}
                   textAnchor="middle"
                   fontSize="10"
-                  fill={isSelected ? "#ffffff" : "#d4d4d8"}
+                  fill={isSelected ? "var(--kb-text)" : "var(--kb-text-secondary)"}
                   className="tabular-nums"
                 >
                   {entry.over}
@@ -146,10 +152,10 @@ export default function RunsPerOverChart({ balls }) {
         </svg>
       </div>
 
-      <div className="mt-1.5 flex items-center justify-between text-[10px] text-neutral-300">
+      <div className="mt-1.5 flex items-center justify-between text-[10px] text-kb-muted">
         <span>Tap or hover an over bar</span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-2 w-2 rounded-full bg-red-600" aria-hidden="true" />
+          <span className="inline-block h-2 w-2 rounded-full bg-kb-danger-border" aria-hidden="true" />
           Wicket
         </span>
       </div>

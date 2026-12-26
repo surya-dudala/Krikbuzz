@@ -42,31 +42,31 @@ export default function AuthModal({ open, onClose, onLogin, onSignup }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-kb-backdrop p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl"
+        className="w-full max-w-sm rounded-2xl border border-kb-border-strong bg-kb-surface p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 id="auth-modal-title" className="text-lg font-bold text-white">
+          <h2 id="auth-modal-title" className="text-lg font-bold text-kb-text">
             {mode === "login" ? "Sign in to Krikbuzz" : "Create your fan account"}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="rounded-lg p-1.5 text-kb-secondary hover:bg-kb-raised hover:text-kb-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent-border"
           >
             ✕
           </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-slate-950 p-1">
+        <div className="mt-4 grid grid-cols-2 gap-1 rounded-lg border border-kb-border bg-kb-input p-1">
           {["login", "signup"].map((m) => (
             <button
               key={m}
@@ -75,8 +75,10 @@ export default function AuthModal({ open, onClose, onLogin, onSignup }) {
                 setMode(m);
                 setError("");
               }}
-              className={`rounded-md py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
-                mode === m ? "bg-slate-800 text-white" : "text-slate-400 hover:text-slate-200"
+              className={`rounded-md py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent-border ${
+                mode === m
+                  ? "bg-kb-raised text-kb-text"
+                  : "text-kb-muted hover:text-kb-text"
               }`}
             >
               {m === "login" ? "Sign in" : "Sign up"}
@@ -87,7 +89,7 @@ export default function AuthModal({ open, onClose, onLogin, onSignup }) {
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
           {mode === "signup" && (
             <div>
-              <label htmlFor="auth-name" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="auth-name" className="block text-xs font-medium text-kb-secondary">
                 Name
               </label>
               <input
@@ -97,14 +99,14 @@ export default function AuthModal({ open, onClose, onLogin, onSignup }) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 autoComplete="name"
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/40"
+                className="mt-1 w-full rounded-lg border border-kb-border-strong bg-kb-input px-3 py-2 text-sm text-kb-text placeholder-kb-muted focus:border-kb-accent-border focus:outline-none focus:ring-2 focus:ring-kb-accent-border"
                 placeholder="Your name"
               />
             </div>
           )}
 
           <div>
-            <label htmlFor="auth-email" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="auth-email" className="block text-xs font-medium text-kb-secondary">
               Email
             </label>
             <input
@@ -114,13 +116,13 @@ export default function AuthModal({ open, onClose, onLogin, onSignup }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/40"
+              className="mt-1 w-full rounded-lg border border-kb-border-strong bg-kb-input px-3 py-2 text-sm text-kb-text placeholder-kb-muted focus:border-kb-accent-border focus:outline-none focus:ring-2 focus:ring-kb-accent-border"
               placeholder="you@example.com"
             />
           </div>
 
           <div>
-            <label htmlFor="auth-password" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="auth-password" className="block text-xs font-medium text-kb-secondary">
               Password
             </label>
             <input
@@ -131,13 +133,13 @@ export default function AuthModal({ open, onClose, onLogin, onSignup }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete={mode === "signup" ? "new-password" : "current-password"}
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/40"
+              className="mt-1 w-full rounded-lg border border-kb-border-strong bg-kb-input px-3 py-2 text-sm text-kb-text placeholder-kb-muted focus:border-kb-accent-border focus:outline-none focus:ring-2 focus:ring-kb-accent-border"
               placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
             />
           </div>
 
           {error && (
-            <p role="alert" className="rounded-lg border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-xs text-rose-200">
+            <p role="alert" className="rounded-lg border border-kb-danger-border bg-kb-danger-surface px-3 py-2 text-xs text-kb-danger-text">
               {error}
             </p>
           )}
@@ -145,7 +147,7 @@ export default function AuthModal({ open, onClose, onLogin, onSignup }) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg border border-emerald-500 bg-emerald-700 py-2.5 text-sm font-semibold text-white hover:bg-emerald-600 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            className="w-full rounded-lg border border-kb-accent-border bg-kb-accent py-2.5 text-sm font-semibold text-kb-on-accent hover:bg-kb-accent-hover disabled:cursor-not-allowed disabled:border-kb-border disabled:bg-kb-raised disabled:text-kb-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent-border"
           >
             {submitting
               ? "Please wait..."

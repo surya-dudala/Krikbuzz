@@ -2,11 +2,11 @@ import TeamBadge from "./TeamBadge.jsx";
 
 function StatusPill({ status }) {
   const map = {
-    live: { label: "LIVE", dot: "bg-white", cls: "border-emerald-500 bg-emerald-700 text-white" },
-    connecting: { label: "CONNECTING", dot: "bg-neutral-200", cls: "border-neutral-600 bg-neutral-800 text-white" },
-    reconnecting: { label: "RECONNECTING", dot: "bg-neutral-950", cls: "border-amber-400 bg-amber-500 text-neutral-950" },
-    offline: { label: "OFFLINE", dot: "bg-white", cls: "border-red-500 bg-red-600 text-white" },
-    error: { label: "ERROR", dot: "bg-white", cls: "border-red-500 bg-red-600 text-white" }
+    live: { label: "LIVE", dot: "bg-kb-on-accent", cls: "border-kb-accent-border bg-kb-accent text-kb-on-accent" },
+    connecting: { label: "CONNECTING", dot: "bg-kb-secondary", cls: "border-kb-border-strong bg-kb-raised text-kb-text" },
+    reconnecting: { label: "RECONNECTING", dot: "bg-kb-on-warning", cls: "border-kb-warning-border bg-kb-warning text-kb-on-warning" },
+    offline: { label: "OFFLINE", dot: "bg-kb-on-danger", cls: "border-kb-danger-border bg-kb-danger text-kb-on-danger" },
+    error: { label: "ERROR", dot: "bg-kb-on-danger", cls: "border-kb-danger-border bg-kb-danger text-kb-on-danger" }
   };
   const info = map[status] || map.connecting;
 
@@ -18,38 +18,11 @@ function StatusPill({ status }) {
   );
 }
 
-function ThemeToggle({ theme, onToggle }) {
-  const isDark = theme === "dark";
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      className="inline-flex h-7 items-center gap-1 rounded border border-neutral-600 bg-neutral-900 px-2 text-[11px] font-semibold text-white hover:border-neutral-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-    >
-      {isDark ? (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" strokeLinecap="round" />
-        </svg>
-      ) : (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true">
-          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" strokeLinejoin="round" />
-        </svg>
-      )}
-      <span className="hidden sm:inline">{isDark ? "Light" : "Dark"}</span>
-    </button>
-  );
-}
-
 export default function ScoreHeader({
   match,
   scorecard,
   status,
   user,
-  theme,
-  onToggleTheme,
   onOpenAuth,
   onLogout
 }) {
@@ -62,18 +35,18 @@ export default function ScoreHeader({
     : 0;
 
   return (
-    <header className="bg-[#050506]">
+    <header className="bg-kb-bg">
       <div className="mx-auto max-w-7xl px-3 pt-3 pb-2.5 sm:px-5 lg:px-6">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-emerald-500 bg-emerald-700 text-[11px] font-bold tracking-tight text-white">
+            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-kb-accent-border bg-kb-accent text-[11px] font-bold tracking-tight text-kb-on-accent">
               KB
             </span>
             <div className="min-w-0">
-              <h1 className="truncate text-sm font-bold tracking-tight text-white">
+              <h1 className="truncate text-sm font-bold tracking-tight text-kb-text">
                 Krikbuzz Live
               </h1>
-              <p className="truncate text-[11px] text-neutral-300">
+              <p className="truncate text-[11px] text-kb-secondary">
                 {match ? match.title : "Live T20 Match Centre"}
               </p>
             </div>
@@ -81,14 +54,13 @@ export default function ScoreHeader({
 
           <div className="flex shrink-0 items-center gap-2">
             <StatusPill status={status} />
-            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             {user ? (
               <div className="flex items-center gap-2">
-                <span className="hidden text-xs font-medium text-neutral-200 sm:inline">{user.name}</span>
+                <span className="hidden text-xs font-medium text-kb-secondary sm:inline">{user.name}</span>
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="rounded border border-neutral-600 bg-neutral-900 px-2.5 py-1 text-xs font-semibold text-white hover:border-neutral-400 hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="rounded border border-kb-border-strong bg-kb-raised px-2.5 py-1 text-xs font-semibold text-kb-text hover:border-kb-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent-border"
                 >
                   Log out
                 </button>
@@ -97,7 +69,7 @@ export default function ScoreHeader({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="rounded border border-emerald-500 bg-emerald-700 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className="rounded border border-kb-accent-border bg-kb-accent px-3 py-1 text-xs font-semibold text-kb-on-accent hover:bg-kb-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent-border"
               >
                 Sign in
               </button>
@@ -107,7 +79,7 @@ export default function ScoreHeader({
 
         {/* High-contrast score strip */}
         <div
-          className="mt-2.5 rounded-lg border border-neutral-700 bg-[#0e1014] px-3 py-2.5 sm:px-4"
+          className="mt-2.5 rounded-lg border border-kb-border bg-kb-surface px-3 py-2.5 sm:px-4"
           aria-live="polite"
         >
           {inn ? (
@@ -117,60 +89,60 @@ export default function ScoreHeader({
                   <TeamBadge team={inn.battingTeam} active size="lg" />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="truncate text-xs font-semibold uppercase tracking-wider text-neutral-200">
+                      <span className="truncate text-xs font-semibold uppercase tracking-wider text-kb-secondary">
                         {inn.battingTeam || "Batting"}
                       </span>
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-300">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-kb-muted">
                         Inn {scorecard.currentInnings}
                       </span>
                     </div>
                     <div className="mt-0.5 flex flex-wrap items-baseline gap-2">
                       <span
                         key={`${inn.runs}-${inn.wickets}`}
-                        className="kb-score-tick text-2xl font-bold leading-none tabular-nums text-white sm:text-3xl"
+                        className="kb-score-tick text-2xl font-bold leading-none tabular-nums text-kb-text sm:text-3xl"
                       >
                         {inn.runs}/{inn.wickets}
                       </span>
-                      <span className="text-sm font-medium tabular-nums text-neutral-300">
+                      <span className="text-sm font-medium tabular-nums text-kb-secondary">
                         ({inn.overs} ov)
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-neutral-700 pt-2 sm:border-t-0 sm:pt-0 sm:justify-end">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-kb-border pt-2 sm:border-t-0 sm:pt-0 sm:justify-end">
                   <div>
-                    <div className="text-[10px] font-medium uppercase tracking-wider text-neutral-300">CRR</div>
-                    <div className="text-sm font-bold tabular-nums text-white">
+                    <div className="text-[10px] font-medium uppercase tracking-wider text-kb-muted">CRR</div>
+                    <div className="text-sm font-bold tabular-nums text-kb-text">
                       {inn.runRate.toFixed(2)}
                     </div>
                   </div>
 
                   {isChase && (
                     <>
-                      <div className="h-6 w-px bg-neutral-700" aria-hidden="true" />
+                      <div className="h-6 w-px bg-kb-border" aria-hidden="true" />
                       <div>
-                        <div className="text-[10px] font-medium uppercase tracking-wider text-neutral-300">Target</div>
-                        <div className="text-sm font-bold tabular-nums text-white">
+                        <div className="text-[10px] font-medium uppercase tracking-wider text-kb-muted">Target</div>
+                        <div className="text-sm font-bold tabular-nums text-kb-text">
                           {scorecard.target}
                         </div>
                       </div>
-                      <div className="h-6 w-px bg-neutral-700" aria-hidden="true" />
+                      <div className="h-6 w-px bg-kb-border" aria-hidden="true" />
                       <div>
-                        <div className="text-[10px] font-medium uppercase tracking-wider text-neutral-300">Need</div>
-                        <div className="text-sm font-bold tabular-nums text-white">
+                        <div className="text-[10px] font-medium uppercase tracking-wider text-kb-muted">Need</div>
+                        <div className="text-sm font-bold tabular-nums text-kb-text">
                           {scorecard.requiredRuns}{" "}
-                          <span className="text-xs font-medium text-neutral-300">
+                          <span className="text-xs font-medium text-kb-secondary">
                             off {scorecard.remainingBalls}
                           </span>
                         </div>
                       </div>
                       {scorecard.requiredRate > 0 && (
                         <>
-                          <div className="h-6 w-px bg-neutral-700" aria-hidden="true" />
+                          <div className="h-6 w-px bg-kb-border" aria-hidden="true" />
                           <div>
-                            <div className="text-[10px] font-medium uppercase tracking-wider text-neutral-300">RRR</div>
-                            <div className="text-sm font-bold tabular-nums text-emerald-400">
+                            <div className="text-[10px] font-medium uppercase tracking-wider text-kb-muted">RRR</div>
+                            <div className="text-sm font-bold tabular-nums text-kb-accent-text">
                               {scorecard.requiredRate.toFixed(2)}
                             </div>
                           </div>
@@ -181,14 +153,14 @@ export default function ScoreHeader({
 
                   {inn.bowlingTeam && (
                     <>
-                      <div className="hidden h-6 w-px bg-neutral-700 md:block" aria-hidden="true" />
+                      <div className="hidden h-6 w-px bg-kb-border md:block" aria-hidden="true" />
                       <div className="hidden items-center gap-2 md:flex">
                         <TeamBadge team={inn.bowlingTeam} size="sm" />
                         <div>
-                          <div className="text-[10px] font-medium uppercase tracking-wider text-neutral-300">
+                          <div className="text-[10px] font-medium uppercase tracking-wider text-kb-muted">
                             {isChase && inn1 ? inn1.battingTeam : "Bowling"}
                           </div>
-                          <div className="text-xs font-semibold tabular-nums text-white">
+                          <div className="text-xs font-semibold tabular-nums text-kb-text">
                             {isChase && inn1
                               ? `${inn1.runs}/${inn1.wickets} (${inn1.overs})`
                               : inn.bowlingTeam}
@@ -201,10 +173,10 @@ export default function ScoreHeader({
               </div>
 
               {isChase && (
-                <div className="mt-2.5 border-t border-neutral-700 pt-2">
-                  <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-neutral-200">
+                <div className="mt-2.5 border-t border-kb-border pt-2">
+                  <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-kb-secondary">
                     <span>Chase progress</span>
-                    <span className="tabular-nums text-white">
+                    <span className="tabular-nums text-kb-text">
                       {chasePct}% ({inn.runs}/{scorecard.target})
                     </span>
                   </div>
@@ -214,10 +186,10 @@ export default function ScoreHeader({
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-label="Chase progress toward target"
-                    className="h-2 w-full overflow-hidden rounded-full border border-neutral-700 bg-neutral-900"
+                    className="h-2 w-full overflow-hidden rounded-full border border-kb-border bg-kb-input"
                   >
                     <div
-                      className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                      className="h-full rounded-full bg-kb-accent transition-all duration-300"
                       style={{ width: `${chasePct}%` }}
                     />
                   </div>
@@ -225,11 +197,11 @@ export default function ScoreHeader({
               )}
 
               {scorecard.result && (
-                <p className="mt-2 text-xs font-semibold text-emerald-400">{scorecard.result}</p>
+                <p className="mt-2 text-xs font-semibold text-kb-accent-text">{scorecard.result}</p>
               )}
             </>
           ) : (
-            <p className="text-sm text-neutral-200">Waiting for live score...</p>
+            <p className="text-sm text-kb-secondary">Waiting for live score...</p>
           )}
         </div>
       </div>

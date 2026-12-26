@@ -10,7 +10,6 @@ import ScoreHeader from "./components/ScoreHeader.jsx";
 import ThisOverCard from "./components/ThisOverCard.jsx";
 import { useAuth } from "./hooks/useAuth.js";
 import { useLiveMatch } from "./hooks/useLiveMatch.js";
-import { useTheme } from "./hooks/useTheme.js";
 
 function TabIcon({ id }) {
   const cls = "h-3.5 w-3.5 shrink-0";
@@ -72,22 +71,19 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false);
 
   const { user, token, login, signup, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const { match, scorecard, balls, leaderboard, chatMessages, status, loading, error, isOnline, retry } =
     useLiveMatch("demo");
   const lastBallSeq = balls.length > 0 ? balls[balls.length - 1].seq : 0;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#050506] text-white">
+    <div className="min-h-screen overflow-x-hidden bg-kb-bg text-kb-text">
       {/* Single sticky container holding ScoreHeader + tab bar together so they never overlap */}
-      <div className="sticky top-0 z-20 border-b border-neutral-700 bg-[#050506]">
+      <div className="sticky top-0 z-20 border-b border-kb-border bg-kb-bg">
         <ScoreHeader
           match={match}
           scorecard={scorecard}
           status={status}
           user={user}
-          theme={theme}
-          onToggleTheme={toggleTheme}
           onOpenAuth={() => setAuthOpen(true)}
           onLogout={logout}
         />
@@ -95,7 +91,7 @@ export default function App() {
         {status === "offline" && (
           <div
             role="status"
-            className="border-t border-red-500 bg-red-600 px-3 py-1.5 text-center text-xs font-semibold text-white"
+            className="border-t border-kb-danger-border bg-kb-danger px-3 py-1.5 text-center text-xs font-semibold text-kb-on-danger"
           >
             Offline — showing the last received score until connection returns.
           </div>
@@ -103,7 +99,7 @@ export default function App() {
         {status === "reconnecting" && (
           <div
             role="status"
-            className="border-t border-amber-400 bg-amber-500 px-3 py-1.5 text-center text-xs font-semibold text-neutral-950"
+            className="border-t border-kb-warning-border bg-kb-warning px-3 py-1.5 text-center text-xs font-semibold text-kb-on-warning"
           >
             Reconnecting and catching up missed deliveries...
           </div>
@@ -111,7 +107,7 @@ export default function App() {
 
         <nav
           aria-label="Match sections"
-          className="border-t border-neutral-800 bg-[#050506]"
+          className="border-t border-kb-border bg-kb-bg"
         >
           <div
             role="tablist"
@@ -126,10 +122,10 @@ export default function App() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2 text-xs font-semibold leading-normal tracking-wide transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400 ${
+                  className={`inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2 text-xs font-semibold leading-normal tracking-wide transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-kb-accent-border ${
                     active
-                      ? "border-emerald-500 bg-[#12161d] text-white"
-                      : "border-transparent text-neutral-300 hover:bg-[#0e1014] hover:text-white"
+                      ? "border-kb-accent-border bg-kb-raised text-kb-text"
+                      : "border-transparent text-kb-secondary hover:bg-kb-surface hover:text-kb-text"
                   }`}
                 >
                   <TabIcon id={tab.id} />
