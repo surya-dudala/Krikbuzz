@@ -18,11 +18,37 @@ function StatusPill({ status }) {
   );
 }
 
+function ThemeToggle({ theme, onToggle }) {
+  const isDark = theme === "dark";
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-kb-border bg-kb-surface text-kb-secondary transition-colors hover:border-kb-border-strong hover:bg-kb-raised hover:text-kb-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent"
+    >
+      {isDark ? (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-4 w-4" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" strokeLinecap="round" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-4 w-4" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" strokeLinejoin="round" />
+        </svg>
+      )}
+    </button>
+  );
+}
+
 export default function ScoreHeader({
   match,
   scorecard,
   status,
   user,
+  theme,
+  onToggleTheme,
   onOpenAuth,
   onLogout
 }) {
@@ -56,6 +82,7 @@ export default function ScoreHeader({
 
           <div className="flex shrink-0 items-center gap-2">
             <StatusPill status={status} />
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             {user ? (
               <div className="flex items-center gap-2">
                 <span className="hidden text-xs font-medium text-kb-secondary sm:inline">{user.name}</span>

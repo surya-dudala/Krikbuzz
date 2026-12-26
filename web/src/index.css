@@ -2,8 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Krikbuzz Live — International Sports Broadcast Palette */
-:root {
+/* Krikbuzz Live — Dark Theme (Premium Sports Broadcast) */
+:root,
+html[data-theme="dark"] {
   color-scheme: dark;
 
   --kb-bg: #0B1220;
@@ -37,15 +38,54 @@
   --kb-highlight-surface: #272620;
   --kb-on-highlight: #0B1220;
 
+  --kb-backdrop: rgba(11, 18, 32, 0.8);
+}
+
+/* Krikbuzz Live — Light Theme (Clean Professional Sports) */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --kb-bg: #F5F7FA;
+  --kb-surface: #FFFFFF;
+  --kb-surface-raised: #EDF2F7;
+
+  --kb-border: #E2E8F0;
+  --kb-border-strong: #CBD5E1;
+
+  --kb-text: #172033;
+  --kb-text-secondary: #64748B;
+
+  /* Emerald primary accent */
+  --kb-accent: #059669;
+  --kb-accent-hover: #047857;
+  --kb-accent-surface: #ECFDF5;
+  --kb-on-accent: #FFFFFF;
+
+  /* Deep teal secondary accent (high contrast on white) */
+  --kb-accent-2: #0F766E;
+  --kb-accent-2-surface: #F0FDFA;
+  --kb-on-accent-2: #FFFFFF;
+
+  /* Wicket & error (high contrast on white) */
+  --kb-danger: #DC2626;
+  --kb-danger-surface: #FEF2F2;
+  --kb-on-danger: #FFFFFF;
+
+  /* Gold/amber special highlights (high contrast on white) */
+  --kb-highlight: #B45309;
+  --kb-highlight-surface: #FFFBEB;
+  --kb-on-highlight: #FFFFFF;
+
   /* Floating Ask AI trigger */
   --kb-crimson: #B4123A;
   --kb-crimson-hover: #960F30;
   --kb-on-crimson: #FFFFFF;
 
-  --kb-backdrop: rgba(11, 18, 32, 0.8);
+  --kb-backdrop: rgba(23, 32, 51, 0.52);
 }
 
 @layer base {
+
   html,
   body {
     overflow-x: hidden;
@@ -63,7 +103,7 @@
   }
 
   option {
-    background-color: var(--kb-surface-raised);
+    background-color: var(--kb-surface);
     color: var(--kb-text);
   }
 }
@@ -84,6 +124,7 @@
     opacity: 0.72;
     transform: translateY(-2px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -98,11 +139,13 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
 .kb-no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -110,4 +153,4 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
+}

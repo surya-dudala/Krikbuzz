@@ -12,6 +12,7 @@ import ThisOverCard from "./components/ThisOverCard.jsx";
 import { useAskMatch } from "./hooks/useAskMatch.js";
 import { useAuth } from "./hooks/useAuth.js";
 import { useLiveMatch } from "./hooks/useLiveMatch.js";
+import { useTheme } from "./hooks/useTheme.js";
 
 function TabIcon({ id }) {
   const cls = "h-3.5 w-3.5 shrink-0";
@@ -73,6 +74,7 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false);
 
   const { user, token, login, signup, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const ask = useAskMatch("demo", token);
   const { match, scorecard, balls, leaderboard, chatMessages, status, loading, error, isOnline, retry } =
     useLiveMatch("demo");
@@ -87,6 +89,8 @@ export default function App() {
           scorecard={scorecard}
           status={status}
           user={user}
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onOpenAuth={() => setAuthOpen(true)}
           onLogout={logout}
         />
