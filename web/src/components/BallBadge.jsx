@@ -9,7 +9,7 @@ export function getBallLabel(ball) {
 
 export function getBallBadgeClasses(ball) {
   if (ball.isWicket) {
-    return "border-kb-danger-border bg-kb-danger text-kb-on-danger";
+    return "border-kb-wicket bg-kb-wicket text-kb-on-wicket";
   }
   if (
     ball.extraType === "wide" ||
@@ -20,15 +20,12 @@ export function getBallBadgeClasses(ball) {
     return "border-kb-warning-border bg-kb-warning text-kb-on-warning";
   }
   if (ball.runsBat === 4) {
-    return "border-kb-four-border bg-kb-four text-kb-on-four";
+    return "border-kb-four bg-kb-four text-kb-on-four";
   }
   if (ball.runsBat === 6) {
-    return "border-kb-six-border bg-kb-six text-kb-on-six";
+    return "border-kb-six bg-kb-six text-kb-on-six";
   }
-  if (ball.runsBat === 0) {
-    return "border-kb-border-strong bg-kb-input text-kb-secondary";
-  }
-  return "border-kb-border-strong bg-kb-raised text-kb-text";
+  return "border-kb-ball bg-kb-ball text-kb-ball-text";
 }
 
 export default function BallBadge({ ball, size = "md", selected = false }) {
@@ -39,8 +36,8 @@ export default function BallBadge({ ball, size = "md", selected = false }) {
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center rounded border font-bold tabular-nums tracking-tight ${sizeClass} ${getBallBadgeClasses(ball)} ${
-        selected ? "ring-2 ring-kb-text" : ""
+      className={`inline-flex shrink-0 items-center justify-center rounded-lg border font-bold tabular-nums tracking-tight ${sizeClass} ${getBallBadgeClasses(ball)} ${
+        selected ? "ring-2 ring-kb-accent ring-offset-1 ring-offset-kb-surface" : ""
       }`}
     >
       {getBallLabel(ball)}

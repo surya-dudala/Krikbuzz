@@ -99,7 +99,7 @@ export default function AuthModal({ open, onClose, onLogin, onSignup }) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 autoComplete="name"
-                className="mt-1 w-full rounded-lg border border-kb-border bg-kb-surface px-3 py-2 text-sm text-kb-text placeholder-kb-muted focus:border-kb-accent-border focus:outline-none focus:ring-2 focus:ring-kb-accent-border"
+                className="mt-1 w-full rounded-lg border border-kb-border-strong bg-kb-input px-3 py-2 text-sm text-kb-text placeholder-kb-muted focus:border-kb-accent-border focus:outline-none focus:ring-2 focus:ring-kb-accent-border"
                 placeholder="Your name"
               />
             </div>
@@ -116,7 +116,7 @@ export default function AuthModal({ open, onClose, onLogin, onSignup }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
-              className="mt-1 w-full rounded-lg border border-kb-border bg-kb-surface px-3 py-2 text-sm text-kb-text placeholder-kb-muted focus:border-kb-accent-border focus:outline-none focus:ring-2 focus:ring-kb-accent-border"
+              className="mt-1 w-full rounded-lg border border-kb-border-strong bg-kb-input px-3 py-2 text-sm text-kb-text placeholder-kb-muted focus:border-kb-accent-border focus:outline-none focus:ring-2 focus:ring-kb-accent-border"
               placeholder="you@example.com"
             />
           </div>
@@ -133,7 +133,7 @@ export default function AuthModal({ open, onClose, onLogin, onSignup }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete={mode === "signup" ? "new-password" : "current-password"}
-              className="mt-1 w-full rounded-lg border border-kb-border bg-kb-surface px-3 py-2 text-sm text-kb-text placeholder-kb-muted focus:border-kb-accent-border focus:outline-none focus:ring-2 focus:ring-kb-accent-border"
+              className="mt-1 w-full rounded-lg border border-kb-border-strong bg-kb-input px-3 py-2 text-sm text-kb-text placeholder-kb-muted focus:border-kb-accent-border focus:outline-none focus:ring-2 focus:ring-kb-accent-border"
               placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
             />
           </div>

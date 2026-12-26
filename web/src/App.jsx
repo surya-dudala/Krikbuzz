@@ -107,11 +107,11 @@ export default function App() {
 
         <nav
           aria-label="Match sections"
-          className="border-t border-kb-border bg-kb-bg"
+          className="border-t border-kb-border bg-kb-surface"
         >
           <div
             role="tablist"
-            className="kb-no-scrollbar mx-auto flex max-w-7xl flex-nowrap items-stretch gap-1 overflow-x-auto px-2 sm:px-5 lg:px-6"
+            className="kb-no-scrollbar mx-auto flex max-w-7xl flex-nowrap items-center gap-1.5 overflow-x-auto px-3 py-1.5 sm:px-5 lg:px-6"
           >
             {TABS.map((tab) => {
               const active = activeTab === tab.id;
@@ -122,10 +122,10 @@ export default function App() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2 text-xs font-semibold leading-normal tracking-wide transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-kb-accent-border ${
+                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold leading-normal tracking-wide transition-colors sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent ${
                     active
-                      ? "border-kb-accent-border bg-kb-raised text-kb-accent-text"
-                      : "border-transparent text-kb-secondary hover:bg-kb-surface hover:text-kb-text"
+                      ? "bg-kb-accent text-kb-on-accent shadow-sm"
+                      : "text-kb-secondary hover:bg-kb-raised hover:text-kb-text"
                   }`}
                 >
                   <TabIcon id={tab.id} />

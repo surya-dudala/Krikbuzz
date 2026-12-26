@@ -160,7 +160,7 @@ export default function ChatTab({ matchId = "demo", token, user, liveMessages, i
                 disabled={sending || !isOnline}
                 onChange={(e) => setText(e.target.value)}
                 placeholder={isOnline ? "Write a message..." : "Offline"}
-                className="min-w-0 flex-1 rounded border border-kb-border bg-kb-surface px-3 py-2 text-sm text-kb-text placeholder-kb-muted focus:border-kb-accent-border focus:outline-none focus:ring-1 focus:ring-kb-accent-border disabled:cursor-not-allowed disabled:bg-kb-raised disabled:text-kb-muted"
+                className="min-w-0 flex-1 rounded border border-kb-border-strong bg-kb-surface px-3 py-2 text-sm text-kb-text placeholder-kb-muted focus:border-kb-accent-border focus:outline-none focus:ring-1 focus:ring-kb-accent-border disabled:cursor-not-allowed disabled:bg-kb-raised disabled:text-kb-muted"
               />
               <button
                 type="submit"

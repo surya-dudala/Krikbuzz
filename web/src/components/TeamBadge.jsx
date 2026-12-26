@@ -13,23 +13,25 @@ export function getTeamCode(teamName) {
     .toUpperCase();
 }
 
-export default function TeamBadge({ team, active = false, size = "md" }) {
+export default function TeamBadge({ team, active = false, onAccent = false, size = "md" }) {
   const code = getTeamCode(team);
   const sizeClass =
     size === "sm"
       ? "h-6 w-6 text-[10px]"
       : size === "lg"
-        ? "h-10 w-10 text-xs"
+        ? "h-11 w-11 text-xs"
         : "h-8 w-8 text-[11px]";
+
+  const colorClass = onAccent
+    ? "border-kb-accent-divider bg-kb-accent-track text-kb-on-accent"
+    : active
+      ? "border-kb-accent bg-kb-accent text-kb-on-accent"
+      : "border-kb-border-strong bg-kb-raised text-kb-text";
 
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-md border font-bold tracking-wider ${sizeClass} ${
-        active
-          ? "border-kb-accent-border bg-kb-accent text-kb-on-accent"
-          : "border-kb-border-strong bg-kb-raised text-kb-text"
-      }`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-xl border font-bold tracking-wider ${sizeClass} ${colorClass}`}
     >
       {code}
     </span>

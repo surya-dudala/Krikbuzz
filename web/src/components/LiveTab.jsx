@@ -10,7 +10,7 @@ const FILTERS = [
 ];
 
 function getRowAccent(ball) {
-  if (ball.isWicket) return "border-l-4 border-l-kb-danger-border border-kb-border bg-kb-danger-surface";
+  if (ball.isWicket) return "border-l-4 border-l-kb-wicket-border border-kb-border bg-kb-wicket-surface";
   if (ball.extraType) return "border-l-4 border-l-kb-warning-border border-kb-border bg-kb-warning-surface";
   if (ball.runsBat === 4) {
     return "border-l-4 border-l-kb-four-border border-kb-border bg-kb-four-surface";
@@ -142,11 +142,10 @@ export default function LiveTab({ scorecard, balls, loading, error, onRetry }) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setFilter(f.id)}
-                  className={`rounded border px-2.5 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent-border ${
-                    active
-                      ? "border-kb-accent-border bg-kb-accent text-kb-on-accent"
-                      : "border-kb-border-strong bg-kb-surface text-kb-secondary hover:border-kb-secondary hover:text-kb-text"
-                  }`}
+                  className={`rounded border px-2.5 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-accent-border ${active
+                    ? "border-kb-accent-border bg-kb-accent text-kb-on-accent"
+                    : "border-kb-border-strong bg-kb-surface text-kb-secondary hover:border-kb-secondary hover:text-kb-text"
+                    }`}
                 >
                   {f.label}
                 </button>

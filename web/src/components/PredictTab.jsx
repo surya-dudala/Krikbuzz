@@ -203,7 +203,7 @@ export default function PredictTab({
                   setSelectedInnings(innVal);
                   setSelectedOver(innVal === next.innings ? next.over : 1);
                 }}
-                className="mt-1 rounded border border-kb-border bg-kb-surface px-2.5 py-1.5 text-xs font-medium text-kb-text focus:border-kb-accent-border focus:outline-none focus:ring-1 focus:ring-kb-accent-border"
+                className="mt-1 rounded border border-kb-border-strong bg-kb-input px-2.5 py-1.5 text-xs font-medium text-kb-text focus:border-kb-accent-border focus:outline-none focus:ring-1 focus:ring-kb-accent-border"
               >
                 {next.innings === 1 && <option value={1}>Innings 1</option>}
                 <option value={2}>Innings 2</option>
@@ -217,7 +217,7 @@ export default function PredictTab({
                 id="pred-over"
                 value={targetOver}
                 onChange={(e) => setSelectedOver(Number(e.target.value))}
-                className="mt-1 rounded border border-kb-border bg-kb-surface px-2.5 py-1.5 text-xs font-medium text-kb-text focus:border-kb-accent-border focus:outline-none focus:ring-1 focus:ring-kb-accent-border"
+                className="mt-1 rounded border border-kb-border-strong bg-kb-input px-2.5 py-1.5 text-xs font-medium text-kb-text focus:border-kb-accent-border focus:outline-none focus:ring-1 focus:ring-kb-accent-border"
               >
                 {openOvers.map((o) => (
                   <option key={o} value={o}>

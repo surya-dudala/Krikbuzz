@@ -132,7 +132,7 @@ export default function RunsPerOverChart({ balls }) {
                       cx={xCenter}
                       cy={Math.max(5, yTop - 6 - wIdx * 6)}
                       r="3"
-                      fill="var(--kb-danger-border)"
+                      fill="var(--kb-wicket)"
                     />
                   ))}
 
@@ -155,7 +155,7 @@ export default function RunsPerOverChart({ balls }) {
       <div className="mt-1.5 flex items-center justify-between text-[10px] text-kb-muted">
         <span>Tap or hover an over bar</span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-2 w-2 rounded-full bg-kb-danger-border" aria-hidden="true" />
+          <span className="inline-block h-2 w-2 rounded-full bg-kb-wicket" aria-hidden="true" />
           Wicket
         </span>
       </div>
