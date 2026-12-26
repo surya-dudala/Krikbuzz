@@ -27,6 +27,9 @@ export default {
           gold: "var(--kb-highlight)",
           "gold-surface": "var(--kb-highlight-surface)",
           "on-gold": "var(--kb-on-highlight)",
+          crimson: "var(--kb-crimson)",
+          "crimson-hover": "var(--kb-crimson-hover)",
+          "on-crimson": "var(--kb-on-crimson)",
           backdrop: "var(--kb-backdrop)"
         }
       }

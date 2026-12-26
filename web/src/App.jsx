@@ -2,12 +2,14 @@ import { useState } from "react";
 import AskTab from "./components/AskTab.jsx";
 import AuthModal from "./components/AuthModal.jsx";
 import ChatTab from "./components/ChatTab.jsx";
+import FloatingAskWidget from "./components/FloatingAskWidget.jsx";
 import LeaderboardTab from "./components/LeaderboardTab.jsx";
 import LiveTab from "./components/LiveTab.jsx";
 import PredictTab from "./components/PredictTab.jsx";
 import ScorecardTab from "./components/ScorecardTab.jsx";
 import ScoreHeader from "./components/ScoreHeader.jsx";
 import ThisOverCard from "./components/ThisOverCard.jsx";
+import { useAskMatch } from "./hooks/useAskMatch.js";
 import { useAuth } from "./hooks/useAuth.js";
 import { useLiveMatch } from "./hooks/useLiveMatch.js";
 
@@ -71,6 +73,7 @@ export default function App() {
   const [authOpen, setAuthOpen] = useState(false);
 
   const { user, token, login, signup, logout } = useAuth();
+  const ask = useAskMatch("demo", token);
   const { match, scorecard, balls, leaderboard, chatMessages, status, loading, error, isOnline, retry } =
     useLiveMatch("demo");
   const lastBallSeq = balls.length > 0 ? balls[balls.length - 1].seq : 0;
@@ -122,11 +125,10 @@ export default function App() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-xs font-semibold tracking-wide transition-colors sm:text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-kb-accent ${
-                    active
-                      ? "bg-kb-raised/60 text-kb-text"
-                      : "text-kb-secondary hover:bg-kb-raised/40 hover:text-kb-text"
-                  }`}
+                  className={`relative inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-xs font-semibold tracking-wide transition-colors sm:text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-kb-accent ${active
+                    ? "bg-kb-raised/60 text-kb-text"
+                    : "text-kb-secondary hover:bg-kb-raised/40 hover:text-kb-text"
+                    }`}
                 >
                   <span className={active ? "text-kb-accent" : "text-kb-secondary"}>
                     <TabIcon id={tab.id} />
@@ -145,7 +147,7 @@ export default function App() {
         </nav>
       </div>
 
-      <main className="mx-auto max-w-7xl px-3 py-4 sm:px-5 lg:px-6 lg:py-6">
+      <main className="mx-auto max-w-7xl px-3 pt-4 pb-24 sm:px-5 lg:px-6 lg:pt-6 lg:pb-8">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-5">
           <div className="min-w-0">
             {activeTab === "live" && (
@@ -191,7 +193,7 @@ export default function App() {
 
             {activeTab === "ask" && (
               <AskTab
-                matchId="demo"
+                ask={ask}
                 token={token}
                 user={user}
                 isOnline={isOnline}
@@ -226,6 +228,14 @@ export default function App() {
           </aside>
         </div>
       </main>
+
+      <FloatingAskWidget
+        ask={ask}
+        user={user}
+        token={token}
+        isOnline={isOnline}
+        onOpenAuth={() => setAuthOpen(true)}
+      />
 
       <AuthModal
         open={authOpen}

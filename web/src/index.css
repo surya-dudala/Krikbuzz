@@ -37,6 +37,11 @@
   --kb-highlight-surface: #272620;
   --kb-on-highlight: #0B1220;
 
+  /* Floating Ask AI trigger */
+  --kb-crimson: #B4123A;
+  --kb-crimson-hover: #960F30;
+  --kb-on-crimson: #FFFFFF;
+
   --kb-backdrop: rgba(11, 18, 32, 0.8);
 }
 
